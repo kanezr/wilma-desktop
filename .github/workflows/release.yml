@@ -1,4 +1,4 @@
-name: Release
+name: Windows installer release
 
 on:
   push:
@@ -6,47 +6,66 @@ on:
       - "v*"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  windows-release:
+  build:
     runs-on: windows-latest
-    permissions:
-      contents: write
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Verify release tag
-        shell: pwsh
-        run: |
-          $version = (Get-Content VERSION -Raw).Trim()
-          if ($env:GITHUB_REF_NAME -ne "v$version") {
-            throw "Release tag $env:GITHUB_REF_NAME does not match VERSION $version."
-          }
-
-      - uses: actions/setup-node@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Synchronize version metadata
+        run: node scripts/sync-version.mjs
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Synchronize and verify version metadata
+      - name: Validate release tag and version metadata
+        shell: pwsh
         run: |
-          npm run version:sync
+          $version = (Get-Content VERSION -Raw).Trim()
+          if ($env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Release tag '$env:GITHUB_REF_NAME' does not match VERSION '$version'."
+          }
           npm run version:check
 
-      - uses: tauri-apps/tauri-action@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build Windows NSIS installer
+        run: npm run tauri -- build --ci
+
+      - name: Package release installer
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          $tagVersion = $env:GITHUB_REF_NAME -replace '^v', ''
+          if ($tagVersion -ne $version) {
+            throw "Release tag version '$tagVersion' does not match VERSION '$version'."
+          }
+
+          $installerName = "Wilma Desktop_${version}_x64-setup.exe"
+          $installerPath = Join-Path "src-tauri\target\release\bundle\nsis" $installerName
+          if (-not (Test-Path $installerPath)) {
+            throw "Release installer was not produced: $installerPath"
+          }
+          Copy-Item $installerPath (Join-Path $env:GITHUB_WORKSPACE $installerName)
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v3
         with:
-          tagName: v__VERSION__
-          releaseName: Wilma Desktop v__VERSION__
-          releaseBody: Windows NSIS installer. The in-app updater verifies the GitHub asset SHA-256 digest before launching it.
-          releaseDraft: false
-          prerelease: false
-          uploadUpdaterJson: false
-          uploadUpdaterSignatures: false
+          name: Wilma Desktop ${{ github.ref_name }}
+          body: Windows x64 NSIS installer. The in-app updater verifies the GitHub asset SHA-256 digest before launching it.
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: |
+            Wilma Desktop_*_x64-setup.exe
