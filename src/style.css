@@ -168,7 +168,9 @@ button {
 }
 
 #account-form[hidden],
-.add-button[hidden] {
+.add-button[hidden],
+.network-status[hidden],
+.modal-backdrop[hidden] {
   display: none;
 }
 
@@ -209,11 +211,79 @@ button {
   overflow-wrap: anywhere;
 }
 
+.network-status {
+  margin: 0 0 10px;
+  padding: 8px;
+  border-radius: 5px;
+  color: #713e00;
+  background: #fff0d6;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.language-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: #556373;
+  font-size: 12px;
+}
+
+.language-control select {
+  padding: 5px 7px;
+  border: 1px solid #cbd3dd;
+  border-radius: 5px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
 .sidebar footer {
-  margin-top: auto;
+  margin-top: 0;
   color: #728092;
   font-size: 11px;
   line-height: 1.45;
+}
+
+.modal-backdrop {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(17 28 40 / 58%);
+}
+
+.disclaimer {
+  width: min(100%, 480px);
+  padding: 26px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 24%);
+  color: #344253;
+  text-align: left;
+}
+
+.disclaimer h1 {
+  margin-top: 0;
+  color: #263545;
+  font-size: 21px;
+}
+
+.disclaimer p {
+  line-height: 1.55;
+}
+
+.disclaimer button {
+  margin-top: 10px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 6px;
+  color: #fff;
+  background: #255f91;
 }
 
 .content {

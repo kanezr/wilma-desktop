@@ -11,20 +11,21 @@
       <aside class="sidebar">
         <header class="brand">
           <strong>Wilma Desktop</strong>
-          <span>Accounts</span>
+          <span id="accounts-heading">Accounts</span>
         </header>
         <nav id="account-list" aria-label="Wilma accounts"></nav>
         <button id="open-add" class="add-button" type="button">+ Add account</button>
-        <form id="account-form" hidden>
+        <form id="account-form" hidden novalidate>
           <label for="account-label">Account label</label>
           <input id="account-label" name="label" required maxlength="60" autocomplete="off" />
           <label for="account-url">School Wilma URL</label>
           <input
             id="account-url"
             name="url"
-            type="url"
+            type="text"
             placeholder="https://school.inschool.fi"
             required
+            inputmode="url"
             autocomplete="url"
           />
           <div class="form-actions">
@@ -33,7 +34,15 @@
           </div>
         </form>
         <p id="status" class="status" role="status" aria-live="polite"></p>
-        <footer>Unofficial client. Follow your school's rules.</footer>
+        <p id="network-status" class="network-status" role="status" aria-live="polite" hidden></p>
+        <label id="language-label" class="language-control" for="language">
+          <span id="language-text">Language</span>
+          <select id="language">
+            <option value="en">English</option>
+            <option value="fi">Suomi</option>
+          </select>
+        </label>
+        <footer id="footer-notice">Unofficial client. Follow your school's rules.</footer>
       </aside>
       <main class="content">
         <div id="empty-state" class="empty-state">
@@ -41,6 +50,20 @@
           <p>Add a school account to open its Wilma sign-in page.</p>
         </div>
       </main>
+    </div>
+    <div id="disclaimer" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="disclaimer-title" hidden>
+      <section class="disclaimer">
+        <label id="disclaimer-language-label" class="language-control" for="disclaimer-language">
+          <span id="disclaimer-language-text">Language</span>
+          <select id="disclaimer-language">
+            <option value="en">English</option>
+            <option value="fi">Suomi</option>
+          </select>
+        </label>
+        <h1 id="disclaimer-title">Before you continue</h1>
+        <p id="disclaimer-copy"></p>
+        <button id="acknowledge-disclaimer" type="button"></button>
+      </section>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

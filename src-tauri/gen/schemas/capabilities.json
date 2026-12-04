@@ -1,1 +1,1 @@
-{}
+{"shell-capability":{"identifier":"shell-capability","description":"Allow the local shell webview to listen for account shortcut updates.","local":true,"windows":["main"],"webviews":["shell"],"permissions":["core:event:allow-listen"]}}
