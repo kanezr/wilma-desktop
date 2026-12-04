@@ -1,5 +1,6 @@
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
+import schoolDirectory from "./wilma-schools.json";
 import "./style.css";
 
 interface Account {
@@ -9,6 +10,11 @@ interface Account {
 }
 
 type Language = "en" | "fi";
+
+interface WilmaSchool {
+  name: string;
+  url: string;
+}
 
 interface AccountsResponse {
   accounts: Account[];
@@ -21,8 +27,12 @@ const translations = {
   en: {
     accounts: "Accounts",
     addAccount: "+ Add account",
+    findSchool: "Find your school",
+    searchSchools: "Search by school name or URL",
+    schoolLabel: "Wilma school",
+    selectSchool: "Choose a school",
+    noSchoolsFound: "No matching schools",
     accountLabel: "Account label",
-    schoolUrl: "School Wilma URL",
     add: "Add",
     cancel: "Cancel",
     remove: "Remove",
@@ -41,14 +51,20 @@ const translations = {
       "Wilma Desktop is an unofficial client and is not affiliated with or endorsed by Visma. Use Wilma according to your school's rules. Your account sign-in is handled by the Wilma website.",
     acknowledge: "I understand and continue",
     offline: "No internet connection detected. Wilma may be unavailable.",
-    invalidUrl: "Enter a valid HTTPS Wilma address, such as https://school.inschool.fi.",
-    invalidLabel: "Enter an account label between 1 and 60 characters.",
+    invalidUrl: "Choose a school from the Wilma directory.",
+    invalidLabel: "Enter an account label between 1 and 120 characters.",
+    unsupportedAccount:
+      "This saved account is not in the school directory. Remove it and add your school from the picker.",
   },
   fi: {
     accounts: "Tilit",
     addAccount: "+ Lisää tili",
     accountLabel: "Tilin nimi",
-    schoolUrl: "Koulun Wilma-osoite",
+    findSchool: "Etsi koulua",
+    searchSchools: "Hae koulun nimellä tai osoitteella",
+    schoolLabel: "Wilma-koulu",
+    selectSchool: "Valitse koulu",
+    noSchoolsFound: "Kouluja ei löytynyt",
     add: "Lisää",
     cancel: "Peruuta",
     remove: "Poista",
@@ -67,10 +83,14 @@ const translations = {
       "Wilma Desktop on epävirallinen sovellus, joka ei ole Visman kanssa sidoksissa eikä Visman hyväksymä. Käytä Wilmaa koulusi sääntöjen mukaisesti. Kirjautuminen tapahtuu Wilman verkkosivustolla.",
     acknowledge: "Ymmärrän ja jatkan",
     offline: "Internet-yhteyttä ei havaittu. Wilma ei ehkä ole käytettävissä.",
-    invalidUrl: "Anna kelvollinen Wilman HTTPS-osoite, esimerkiksi https://koulu.inschool.fi.",
-    invalidLabel: "Anna tilille nimi, jossa on 1–60 merkkiä.",
+    invalidUrl: "Valitse koulu Wilma-koululuettelosta.",
+    invalidLabel: "Anna tilin nimi, jossa on 1–120 merkkiä.",
+    unsupportedAccount:
+      "Tallennettua tiliä ei ole koululuettelossa. Poista tili ja lisää koulu valitsimesta.",
   },
 } as const;
+
+const wilmaSchools: WilmaSchool[] = schoolDirectory;
 
 function requiredElement<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -84,6 +104,10 @@ const accountList = requiredElement<HTMLElement>("#account-list");
 const accountForm = requiredElement<HTMLFormElement>("#account-form");
 const openAddButton = requiredElement<HTMLButtonElement>("#open-add");
 const cancelAddButton = requiredElement<HTMLButtonElement>("#cancel-add");
+const schoolSearch = requiredElement<HTMLInputElement>("#school-search");
+const schoolSelect = requiredElement<HTMLSelectElement>("#school-select");
+const selectedSchoolUrl = requiredElement<HTMLElement>("#selected-school-url");
+const accountLabelInput = requiredElement<HTMLInputElement>("#account-label");
 const statusMessage = requiredElement<HTMLElement>("#status");
 const networkStatus = requiredElement<HTMLElement>("#network-status");
 const emptyState = requiredElement<HTMLElement>("#empty-state");
@@ -99,6 +123,7 @@ let pendingRemovalId: string | null = null;
 let language: Language = "en";
 let noticeAcknowledged = false;
 let busy = false;
+let suggestedLabel = "";
 
 function t() {
   return translations[language];
@@ -111,8 +136,57 @@ function showStatus(message: string): void {
 function errorText(error: unknown): string {
   const message = String(error);
   if (message.includes("valid HTTPS Wilma URL")) return t().invalidUrl;
-  if (message.includes("account label between 1 and 60")) return t().invalidLabel;
+  if (message.includes("Choose a school from the built-in Wilma directory")) return t().invalidUrl;
+  if (message.includes("account label between 1 and 120")) return t().invalidLabel;
+  if (message.includes("not in the built-in Wilma directory")) return t().unsupportedAccount;
   return message;
+}
+
+function normalizeSearch(value: string): string {
+  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("fi");
+}
+
+function updateSelectedSchool(): void {
+  const school = wilmaSchools.find((entry) => entry.url === schoolSelect.value);
+  if (school === undefined) {
+    selectedSchoolUrl.hidden = true;
+    selectedSchoolUrl.textContent = "";
+    if (accountLabelInput.value === suggestedLabel) accountLabelInput.value = "";
+    suggestedLabel = "";
+    return;
+  }
+
+  selectedSchoolUrl.textContent = new URL(school.url).hostname;
+  selectedSchoolUrl.hidden = false;
+  if (accountLabelInput.value.trim() === "" || accountLabelInput.value === suggestedLabel) {
+    accountLabelInput.value = school.name;
+  }
+  suggestedLabel = school.name;
+}
+
+function renderSchoolOptions(): void {
+  const selectedUrl = schoolSelect.value;
+  const query = normalizeSearch(schoolSearch.value.trim());
+  const matches = wilmaSchools.filter((school) =>
+    normalizeSearch(`${school.name} ${school.url}`).includes(query),
+  );
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.disabled = true;
+  placeholder.defaultSelected = true;
+  placeholder.selected = true;
+  placeholder.textContent = matches.length > 0 ? t().selectSchool : t().noSchoolsFound;
+  schoolSelect.replaceChildren(placeholder);
+
+  for (const school of matches) {
+    const option = document.createElement("option");
+    option.value = school.url;
+    option.textContent = `${school.name} (${new URL(school.url).hostname})`;
+    schoolSelect.append(option);
+  }
+
+  schoolSelect.value = matches.some((school) => school.url === selectedUrl) ? selectedUrl : "";
+  updateSelectedSchool();
 }
 
 function applyLanguage(nextLanguage: Language): void {
@@ -122,8 +196,10 @@ function applyLanguage(nextLanguage: Language): void {
   disclaimerLanguageSelect.value = language;
   requiredElement<HTMLElement>("#accounts-heading").textContent = t().accounts;
   openAddButton.textContent = t().addAccount;
+  requiredElement<HTMLLabelElement>('label[for="school-search"]').textContent = t().findSchool;
+  schoolSearch.placeholder = t().searchSchools;
+  requiredElement<HTMLLabelElement>('label[for="school-select"]').textContent = t().schoolLabel;
   requiredElement<HTMLLabelElement>('label[for="account-label"]').textContent = t().accountLabel;
-  requiredElement<HTMLLabelElement>('label[for="account-url"]').textContent = t().schoolUrl;
   requiredElement<HTMLButtonElement>('#account-form button[type="submit"]').textContent = t().add;
   cancelAddButton.textContent = t().cancel;
   requiredElement<HTMLElement>("#language-text").textContent = t().language;
@@ -135,6 +211,7 @@ function applyLanguage(nextLanguage: Language): void {
   requiredElement<HTMLElement>("#disclaimer-copy").textContent = t().disclaimerCopy;
   acknowledgeButton.textContent = t().acknowledge;
   document.title = "Wilma Desktop";
+  renderSchoolOptions();
   renderAccounts();
   renderNetworkStatus();
 }
@@ -147,6 +224,9 @@ function renderNetworkStatus(): void {
 function setBusy(value: boolean): void {
   busy = value;
   openAddButton.disabled = value;
+  schoolSearch.disabled = value;
+  schoolSelect.disabled = value;
+  accountLabelInput.disabled = value;
   languageSelect.disabled = value;
   disclaimerLanguageSelect.disabled = value;
   for (const button of accountList.querySelectorAll("button")) {
@@ -265,11 +345,21 @@ openAddButton.addEventListener("click", () => {
   if (busy) return;
   accountForm.hidden = false;
   openAddButton.hidden = true;
-  accountForm.querySelector<HTMLInputElement>('[name="label"]')?.focus();
+  schoolSearch.focus();
 });
 
-cancelAddButton.addEventListener("click", () => {
+schoolSearch.addEventListener("input", renderSchoolOptions);
+schoolSelect.addEventListener("change", updateSelectedSchool);
+
+function resetAccountForm(): void {
   accountForm.reset();
+  schoolSearch.value = "";
+  suggestedLabel = "";
+  renderSchoolOptions();
+}
+
+cancelAddButton.addEventListener("click", () => {
+  resetAccountForm();
   accountForm.hidden = true;
   openAddButton.hidden = false;
 });
@@ -281,23 +371,11 @@ accountForm.addEventListener("submit", async (event) => {
   const formData = new FormData(accountForm);
   const label = String(formData.get("label") ?? "").trim();
   const url = String(formData.get("url") ?? "").trim();
-  if (label.length < 1 || [...label].length > 60) {
+  if (label.length < 1 || [...label].length > 120) {
     showStatus(t().invalidLabel);
     return;
   }
-  try {
-    const parsedUrl = new URL(url);
-    if (
-      parsedUrl.protocol !== "https:" ||
-      parsedUrl.username !== "" ||
-      parsedUrl.password !== "" ||
-      url.includes("?") ||
-      url.includes("#")
-    ) {
-      showStatus(t().invalidUrl);
-      return;
-    }
-  } catch {
+  if (!wilmaSchools.some((school) => school.url === url)) {
     showStatus(t().invalidUrl);
     return;
   }
@@ -306,7 +384,7 @@ accountForm.addEventListener("submit", async (event) => {
   showStatus("");
   try {
     await invoke<Account>("add_account", { label, url });
-    accountForm.reset();
+    resetAccountForm();
     accountForm.hidden = true;
     openAddButton.hidden = false;
     await refreshAccounts();
@@ -349,6 +427,7 @@ acknowledgeButton.addEventListener("click", async () => {
   }
 });
 
+renderSchoolOptions();
 void refreshAccounts().catch((error: unknown) => showStatus(errorText(error)));
 window.addEventListener("online", renderNetworkStatus);
 window.addEventListener("offline", renderNetworkStatus);

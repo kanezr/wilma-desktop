@@ -16,18 +16,20 @@
         <nav id="account-list" aria-label="Wilma accounts"></nav>
         <button id="open-add" class="add-button" type="button">+ Add account</button>
         <form id="account-form" hidden novalidate>
-          <label for="account-label">Account label</label>
-          <input id="account-label" name="label" required maxlength="60" autocomplete="off" />
-          <label for="account-url">School Wilma URL</label>
+          <label for="school-search">Find your school</label>
           <input
-            id="account-url"
-            name="url"
-            type="text"
-            placeholder="https://school.inschool.fi"
-            required
-            inputmode="url"
-            autocomplete="url"
+            id="school-search"
+            type="search"
+            placeholder="Search schools"
+            autocomplete="off"
           />
+          <label for="school-select">Wilma school</label>
+          <select id="school-select" name="url" required>
+            <option value="" selected disabled>Choose a school</option>
+          </select>
+          <label for="account-label">Account label</label>
+          <input id="account-label" name="label" required maxlength="120" autocomplete="off" />
+          <p id="selected-school-url" class="selected-school-url" aria-live="polite" hidden></p>
           <div class="form-actions">
             <button type="submit">Add</button>
             <button id="cancel-add" class="secondary-button" type="button">Cancel</button>

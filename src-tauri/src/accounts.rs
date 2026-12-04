@@ -2,6 +2,7 @@ use std::{
     collections::{HashMap, HashSet},
     fs, io,
     path::{Path, PathBuf},
+    sync::OnceLock,
     time::Duration,
 };
 
@@ -21,6 +22,7 @@ const ACCOUNT_VIEW_PREFIX: &str = "wilma-";
 const DEFAULT_ZOOM: f64 = 1.0;
 const MIN_ZOOM: f64 = 0.5;
 const MAX_ZOOM: f64 = 2.0;
+const MAX_ACCOUNT_LABEL_CHARS: usize = 120;
 
 #[derive(Debug, Error)]
 pub enum AppError {
@@ -32,7 +34,13 @@ pub enum AppError {
     Tauri(#[from] tauri::Error),
     #[error("Enter a valid HTTPS Wilma URL without embedded credentials, query parameters, or a fragment.")]
     InvalidWilmaUrl,
-    #[error("Enter an account label between 1 and 60 characters.")]
+    #[error("Choose a school from the built-in Wilma directory.")]
+    UnsupportedWilmaSchool,
+    #[error("The built-in Wilma school directory is invalid: {0}")]
+    InvalidSchoolDirectory(String),
+    #[error("This saved account is not in the built-in Wilma directory.")]
+    UnsupportedSavedAccount,
+    #[error("Enter an account label between 1 and 120 characters.")]
     InvalidAccountLabel,
     #[error("The account identifier is invalid.")]
     InvalidAccountId,
@@ -71,6 +79,12 @@ pub struct Account {
     pub id: Uuid,
     pub label: String,
     pub url: String,
+}
+
+#[derive(Deserialize)]
+struct WilmaDirectoryEntry {
+    name: String,
+    url: String,
 }
 
 #[derive(Clone, Serialize)]
@@ -124,8 +138,17 @@ pub fn setup(app: &mut tauri::App) -> Result<(), AppError> {
 
     let accounts = load_accounts(&accounts_file)?;
     let mut settings = load_settings(&settings_file, &accounts)?;
-    if settings.active_id.is_none() {
-        settings.active_id = accounts.first().map(|account| account.id);
+    let active_is_supported = if let Some(active_id) = settings.active_id {
+        if let Some(account) = accounts.iter().find(|account| account.id == active_id) {
+            is_listed_wilma_url(&account.url)?
+        } else {
+            false
+        }
+    } else {
+        false
+    };
+    if !active_is_supported {
+        settings.active_id = first_supported_account(&accounts)?;
     }
     let store = AccountStore {
         accounts: accounts.clone(),
@@ -165,6 +188,9 @@ pub fn setup(app: &mut tauri::App) -> Result<(), AppError> {
     )?;
 
     for account in &accounts {
+        if !is_listed_wilma_url(&account.url)? {
+            continue;
+        }
         let view = create_account_webview(&window, &profiles_dir, account)?;
         let zoom = zoom_levels
             .get(&account.id)
@@ -253,7 +279,7 @@ pub async fn add_account(
 ) -> Result<Account, AppError> {
     ensure_shell(&webview)?;
     let label = validate_label(&label)?;
-    let url = validate_wilma_url(&url)?.to_string();
+    let url = validate_directory_wilma_url(&url)?.to_string();
     let mut store = state.store.lock().await;
 
     let account = Account {
@@ -337,7 +363,7 @@ pub async fn remove_account(
 
     store.accounts = updated_accounts;
     if was_active {
-        store.active_id = store.accounts.first().map(|account| account.id);
+        store.active_id = first_supported_account(&store.accounts)?;
         if let Some(active_id) = store.active_id {
             activate_account_webview(&window, active_id)?;
         }
@@ -368,10 +394,10 @@ pub async fn select_account_at(
     index: usize,
 ) -> Result<AccountsResponse, AppError> {
     let mut store = state.store.lock().await;
-    let id = store
-        .accounts
+    let supported_accounts = supported_account_ids(&store.accounts)?;
+    let id = supported_accounts
         .get(index)
-        .map(|account| account.id)
+        .copied()
         .ok_or(AppError::AccountNotFound)?;
     select_account_locked(window, state, &mut store, id)
 }
@@ -384,17 +410,16 @@ pub async fn select_next_account(
     if store.accounts.is_empty() {
         return Err(AppError::NoAccounts);
     }
+    let supported_accounts = supported_account_ids(&store.accounts)?;
+    if supported_accounts.is_empty() {
+        return Err(AppError::NoAccounts);
+    }
     let current_index = store
         .active_id
-        .and_then(|active_id| {
-            store
-                .accounts
-                .iter()
-                .position(|account| account.id == active_id)
-        })
-        .unwrap_or(0);
-    let next_index = (current_index + 1) % store.accounts.len();
-    let id = store.accounts[next_index].id;
+        .and_then(|active_id| supported_accounts.iter().position(|id| *id == active_id))
+        .unwrap_or(supported_accounts.len() - 1);
+    let next_index = (current_index + 1) % supported_accounts.len();
+    let id = supported_accounts[next_index];
     select_account_locked(window, state, &mut store, id)
 }
 
@@ -454,6 +479,9 @@ fn select_account_locked(
         .find(|account| account.id == id)
         .cloned()
         .ok_or(AppError::AccountNotFound)?;
+    if !is_listed_wilma_url(&account.url)? {
+        return Err(AppError::UnsupportedSavedAccount);
+    }
 
     let view = match find_account_webview(window, id) {
         Some(view) => view,
@@ -558,7 +586,10 @@ fn calculate_zoom(current: f64, steps: i32) -> f64 {
 
 fn validate_label(label: &str) -> Result<String, AppError> {
     let label = label.trim();
-    if label.is_empty() || label.chars().count() > 60 || label.chars().any(char::is_control) {
+    if label.is_empty()
+        || label.chars().count() > MAX_ACCOUNT_LABEL_CHARS
+        || label.chars().any(char::is_control)
+    {
         return Err(AppError::InvalidAccountLabel);
     }
     Ok(label.to_owned())
@@ -578,12 +609,72 @@ fn validate_wilma_url(value: &str) -> Result<Url, AppError> {
     Ok(url)
 }
 
+fn validate_directory_wilma_url(value: &str) -> Result<Url, AppError> {
+    let url = validate_wilma_url(value)?;
+    let origin = url.origin().ascii_serialization();
+    if !school_directory_origins()?.contains(&origin) {
+        return Err(AppError::UnsupportedWilmaSchool);
+    }
+    Ok(url)
+}
+
+fn is_listed_wilma_url(value: &str) -> Result<bool, AppError> {
+    let url = validate_wilma_url(value)?;
+    let origin = url.origin().ascii_serialization();
+    Ok(school_directory_origins()?.contains(&origin))
+}
+
+fn school_directory_origins() -> Result<&'static HashSet<String>, AppError> {
+    static ORIGINS: OnceLock<Result<HashSet<String>, String>> = OnceLock::new();
+    match ORIGINS.get_or_init(|| {
+        let entries: Vec<WilmaDirectoryEntry> =
+            serde_json::from_str(include_str!("../../src/wilma-schools.json"))
+                .map_err(|error| error.to_string())?;
+        let mut origins = HashSet::with_capacity(entries.len());
+        for entry in entries {
+            validate_label(&entry.name).map_err(|error| error.to_string())?;
+            let url = validate_wilma_url(&entry.url).map_err(|error| error.to_string())?;
+            let host = url
+                .host_str()
+                .ok_or_else(|| "A directory URL does not include a hostname.".to_owned())?;
+            if url.path() != "/" || !host.ends_with(".inschool.fi") {
+                return Err(format!("Unsupported directory URL: {}", entry.url));
+            }
+            if !origins.insert(url.origin().ascii_serialization()) {
+                return Err(format!("Duplicate directory URL: {}", entry.url));
+            }
+        }
+        if origins.is_empty() {
+            return Err("The directory contains no schools.".to_owned());
+        }
+        Ok(origins)
+    }) {
+        Ok(origins) => Ok(origins),
+        Err(error) => Err(AppError::InvalidSchoolDirectory(error.clone())),
+    }
+}
+
+fn supported_account_ids(accounts: &[Account]) -> Result<Vec<Uuid>, AppError> {
+    accounts
+        .iter()
+        .filter_map(|account| match is_listed_wilma_url(&account.url) {
+            Ok(true) => Some(Ok(account.id)),
+            Ok(false) => None,
+            Err(error) => Some(Err(error)),
+        })
+        .collect()
+}
+
+fn first_supported_account(accounts: &[Account]) -> Result<Option<Uuid>, AppError> {
+    Ok(supported_account_ids(accounts)?.into_iter().next())
+}
+
 fn create_account_webview(
     window: &Window,
     profiles_dir: &Path,
     account: &Account,
 ) -> Result<Webview, AppError> {
-    let url = validate_wilma_url(&account.url)?;
+    let url = validate_directory_wilma_url(&account.url)?;
     let profile_dir = account_profile_dir(profiles_dir, account.id);
     fs::create_dir_all(&profile_dir)?;
 
@@ -723,7 +814,8 @@ async fn remove_webkit_profile(app: &AppHandle, id: Uuid) -> Result<(), AppError
 mod tests {
     use super::{
         calculate_zoom, load_settings, persist_settings, remove_profile_directory,
-        validate_wilma_url, Account, AccountStore, Language, MAX_ZOOM, MIN_ZOOM,
+        school_directory_origins, validate_directory_wilma_url, validate_wilma_url, Account,
+        AccountStore, Language, MAX_ZOOM, MIN_ZOOM,
     };
     use std::collections::HashMap;
     use std::fs;
@@ -731,8 +823,18 @@ mod tests {
 
     #[test]
     fn accepts_https_wilma_url() {
-        let url = validate_wilma_url("https://school.inschool.fi").expect("valid URL");
-        assert_eq!(url.host_str(), Some("school.inschool.fi"));
+        let url = validate_wilma_url("https://helsinki.inschool.fi").expect("valid URL");
+        assert_eq!(url.host_str(), Some("helsinki.inschool.fi"));
+    }
+
+    #[test]
+    fn new_accounts_must_match_the_bundled_school_directory() {
+        assert_eq!(
+            school_directory_origins().expect("valid directory").len(),
+            475
+        );
+        assert!(validate_directory_wilma_url("https://helsinki.inschool.fi").is_ok());
+        assert!(validate_directory_wilma_url("https://example.com").is_err());
     }
 
     #[test]

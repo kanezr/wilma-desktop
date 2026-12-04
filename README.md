@@ -33,9 +33,9 @@ npm install
 npm run tauri dev
 ```
 
-Add an account using the HTTPS Wilma address supplied by the school, for
-example `https://school.inschool.fi`. The app does not support plain HTTP
-addresses.
+Add an account by searching the bundled school directory and selecting your
+Wilma. The directory contains 475 unique school addresses and works offline;
+it is updated with app releases. Adding arbitrary URLs is not supported.
 
 ## Build the Windows installer
 
@@ -85,7 +85,7 @@ npm install
 npm run tauri dev
 ```
 
-Lisää tili käyttämällä koulun antamaa HTTPS-muotoista Wilma-osoitetta, esimerkiksi `https://school.inschool.fi`. Sovellus ei tue salaamattomia HTTP-osoitteita.
+Lisää tili etsimällä koulu sovelluksen mukana toimitettavasta luettelosta ja valitsemalla sen Wilma. Luettelossa on 475 yksilöllistä kouluosoitetta, ja se toimii ilman verkkoyhteyttä. Luettelo päivittyy sovellusjulkaisujen yhteydessä. Muiden osoitteiden lisääminen ei ole tuettua.
 
 ## Windows-asennuspaketin rakentaminen
 

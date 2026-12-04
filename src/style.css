@@ -174,12 +174,27 @@ button {
   display: none;
 }
 
-#account-form input {
+#account-form input,
+#account-form select {
   width: 100%;
   padding: 8px;
   border: 1px solid #cbd3dd;
   border-radius: 5px;
   background: #fff;
+}
+
+#account-form select {
+  color: inherit;
+}
+
+.selected-school-url {
+  margin: -4px 0 0;
+  color: #728092;
+  font-size: 11px;
+}
+
+.selected-school-url[hidden] {
+  display: none;
 }
 
 .form-actions {

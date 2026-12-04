@@ -1,0 +1,1902 @@
+[
+  {
+    "name": "Ammattiopisto Live",
+    "url": "https://liveopisto.inschool.fi"
+  },
+  {
+    "name": "Ammattiopisto Luovi",
+    "url": "https://luovi.inschool.fi"
+  },
+  {
+    "name": "Ammattiopisto Spesia",
+    "url": "https://spesia.inschool.fi"
+  },
+  {
+    "name": "Aurinkorannikon Suomalainen koulu",
+    "url": "https://ask.inschool.fi"
+  },
+  {
+    "name": "Business College Helsinki",
+    "url": "https://bc.inschool.fi"
+  },
+  {
+    "name": "Eiran aikuislukio, Helsinki",
+    "url": "https://eira.inschool.fi"
+  },
+  {
+    "name": "Helsingin aikuisopisto",
+    "url": "https://helao.inschool.fi"
+  },
+  {
+    "name": "Helsingin kaupunki",
+    "url": "https://helsinki.inschool.fi"
+  },
+  {
+    "name": "Helsingin Konservatorio",
+    "url": "https://helsinginkonservatorio.inschool.fi"
+  },
+  {
+    "name": "Helsingin Maalariammattikoulu, Helsinki",
+    "url": "https://hmak.inschool.fi"
+  },
+  {
+    "name": "Helsingin Rudolf Steiner -koulu",
+    "url": "https://rudolfsteinerkoulu.inschool.fi"
+  },
+  {
+    "name": "Helsingin yksityiset ja valtion koulut",
+    "url": "https://yvkoulut.inschool.fi"
+  },
+  {
+    "name": "KSL-opintokeskus",
+    "url": "https://ksl.inschool.fi"
+  },
+  {
+    "name": "Laajasalon opisto",
+    "url": "https://laajasalonopisto.inschool.fi"
+  },
+  {
+    "name": "Perho Liiketalousopisto, Helsinki",
+    "url": "https://perho.inschool.fi"
+  },
+  {
+    "name": "Pop & Jazz Konservatorio, Helsinki",
+    "url": "https://popjazz.inschool.fi"
+  },
+  {
+    "name": "Prakticum",
+    "url": "https://prakticum.inschool.fi"
+  },
+  {
+    "name": "Snellman-korkeakoulu, Helsinki",
+    "url": "https://snellman.inschool.fi"
+  },
+  {
+    "name": "Sophie Mannerheimin koulu, Helsinki",
+    "url": "https://saohel.inschool.fi"
+  },
+  {
+    "name": "Stadin ammattiopisto",
+    "url": "https://wilmastadi.inschool.fi"
+  },
+  {
+    "name": "Suomen Diakoniaopisto",
+    "url": "https://sdo.inschool.fi"
+  },
+  {
+    "name": "Suomen Kansallisoopperan Balettioppilaitos, Helsinki",
+    "url": "https://balettioppilaitos.inschool.fi"
+  },
+  {
+    "name": "Tallinnan suomalainen koulu, Viro",
+    "url": "https://task.inschool.fi"
+  },
+  {
+    "name": "Valteri-koulu",
+    "url": "https://valteri.inschool.fi"
+  },
+  {
+    "name": "Ahlmanin ammatti- ja aikuisopisto, Tampere",
+    "url": "https://ahlman.inschool.fi"
+  },
+  {
+    "name": "Aitoon koulutuskeskus",
+    "url": "https://aikk.inschool.fi"
+  },
+  {
+    "name": "Akaan koulutoimisto",
+    "url": "https://akaa.inschool.fi"
+  },
+  {
+    "name": "Ålands skolor",
+    "url": "https://aland.inschool.fi"
+  },
+  {
+    "name": "Alajärven sivistystoimisto",
+    "url": "https://alajarvi.inschool.fi"
+  },
+  {
+    "name": "Alavieskan yhtenäiskoulu (0-9)",
+    "url": "https://alavieska.inschool.fi"
+  },
+  {
+    "name": "Alavuden koulutoimisto",
+    "url": "https://alavus.inschool.fi"
+  },
+  {
+    "name": "Alkio-opisto, Jyväskylä",
+    "url": "https://alkio.inschool.fi"
+  },
+  {
+    "name": "Ammattiopisto Lappia",
+    "url": "https://lappia.inschool.fi"
+  },
+  {
+    "name": "Ammattiopisto Livia",
+    "url": "https://livia.inschool.fi"
+  },
+  {
+    "name": "Anna Tapion koulu, Pälkäne",
+    "url": "https://annatapio.inschool.fi"
+  },
+  {
+    "name": "Arkadian yhteislyseo, Nurmijärvi",
+    "url": "https://ayl.inschool.fi"
+  },
+  {
+    "name": "Asikkalan koulutoimisto",
+    "url": "https://asikkala.inschool.fi"
+  },
+  {
+    "name": "Askolan koulutoimisto",
+    "url": "https://askola.inschool.fi"
+  },
+  {
+    "name": "Auran koulutoimisto",
+    "url": "https://aura.inschool.fi"
+  },
+  {
+    "name": "Axxell Utbildning Ab",
+    "url": "https://axxell.inschool.fi"
+  },
+  {
+    "name": "Bildningsavdelningen i Vörå",
+    "url": "https://vora.inschool.fi"
+  },
+  {
+    "name": "Bildningskansli Raseborg",
+    "url": "https://raseborg.inschool.fi"
+  },
+  {
+    "name": "Bildningskansliet i Nykarleby",
+    "url": "https://nykarleby.inschool.fi"
+  },
+  {
+    "name": "Björneborgs svenska samskola",
+    "url": "https://bjss.inschool.fi"
+  },
+  {
+    "name": "Careeria",
+    "url": "https://careeria.inschool.fi"
+  },
+  {
+    "name": "Eerikkilän urheiluopisto, Tammela",
+    "url": "https://eerikkila.inschool.fi"
+  },
+  {
+    "name": "Elomaan koulu (1-9), Hirvensalmi",
+    "url": "https://hirvensalmi.inschool.fi"
+  },
+  {
+    "name": "Enonkosken koulu (0-9)",
+    "url": "https://enonkoski.inschool.fi"
+  },
+  {
+    "name": "Enontekiön koulutoimisto",
+    "url": "https://enontekio.inschool.fi"
+  },
+  {
+    "name": "Enter SystemSolutions Oy, Turku",
+    "url": "https://enter.inschool.fi"
+  },
+  {
+    "name": "Espoon kaupunki / Suomenkielisen opetuksen tulosyksikkö",
+    "url": "https://espoo.inschool.fi"
+  },
+  {
+    "name": "Espoon Steinerkoulu",
+    "url": "https://espoonsteiner.inschool.fi"
+  },
+  {
+    "name": "Etelä-Kymenlaakson ammattiopisto (Ekami)",
+    "url": "https://ekami.inschool.fi"
+  },
+  {
+    "name": "Etelä-Pohjanmaan Opisto, Ilmajoki",
+    "url": "https://epo.inschool.fi"
+  },
+  {
+    "name": "Etelä-Pohjanmaan Steiner-koulu",
+    "url": "https://epsteiner.inschool.fi"
+  },
+  {
+    "name": "Etelä-Savon ammattiopisto",
+    "url": "https://esedu.inschool.fi"
+  },
+  {
+    "name": "Eurajoen kunta",
+    "url": "https://eurajoki.inschool.fi"
+  },
+  {
+    "name": "Eurajoen kristillinen opisto,",
+    "url": "https://eko.inschool.fi"
+  },
+  {
+    "name": "Euran sivistyspalvelut",
+    "url": "https://eura.inschool.fi"
+  },
+  {
+    "name": "Evijärven koulutoimisto",
+    "url": "https://evijarvi.inschool.fi"
+  },
+  {
+    "name": "Finavia Oyj, HR, Vantaa",
+    "url": "https://finavia.inschool.fi"
+  },
+  {
+    "name": "Fintraffic Lennonvarmistus Oy",
+    "url": "https://fintraffic.inschool.fi"
+  },
+  {
+    "name": "Forssan ammatti-instituutti, Forssa",
+    "url": "https://fai.inschool.fi"
+  },
+  {
+    "name": "Forssan sivistysvirasto",
+    "url": "https://forssa.inschool.fi"
+  },
+  {
+    "name": "Haapajärven koulutoimisto",
+    "url": "https://haapajarvi.inschool.fi"
+  },
+  {
+    "name": "Haapaveden kaupunki, Sivistystoimisto",
+    "url": "https://haapavesi.inschool.fi"
+  },
+  {
+    "name": "Haapaveden Opisto",
+    "url": "https://haapop.inschool.fi"
+  },
+  {
+    "name": "Hailuodon peruskoulu, Hailuoto",
+    "url": "https://hailuoto.inschool.fi"
+  },
+  {
+    "name": "Halsuan yhtenäiskoulu",
+    "url": "https://halsua.inschool.fi"
+  },
+  {
+    "name": "Haminan sivistystoimi, Hamina",
+    "url": "https://hamina.inschool.fi"
+  },
+  {
+    "name": "Hangon koulutoimisto",
+    "url": "https://hanko.inschool.fi"
+  },
+  {
+    "name": "Hankasalmen peruskoulut",
+    "url": "https://hankasalmi.inschool.fi"
+  },
+  {
+    "name": "Harjavallan sivistysvirasto",
+    "url": "https://harjavalta.inschool.fi"
+  },
+  {
+    "name": "Harjun Oppimiskeskus, Virolahti",
+    "url": "https://harjunopk.inschool.fi"
+  },
+  {
+    "name": "Hartolan yhtenäiskoulu (0-10)",
+    "url": "https://hartola.inschool.fi"
+  },
+  {
+    "name": "Hattulan koulutoimisto",
+    "url": "https://hattula.inschool.fi"
+  },
+  {
+    "name": "Hausjärven koulutoimisto",
+    "url": "https://hausjarvi.inschool.fi"
+  },
+  {
+    "name": "Heinolan kaupunki, Opetus- ja koulutuspalvelut, Heinola",
+    "url": "https://heinola.inschool.fi"
+  },
+  {
+    "name": "Heinäveden koulutoimisto",
+    "url": "https://heinavesi.inschool.fi"
+  },
+  {
+    "name": "Hollolan koulutoimisto",
+    "url": "https://hollola.inschool.fi"
+  },
+  {
+    "name": "Huittisten koulutoimisto",
+    "url": "https://huittinen.inschool.fi"
+  },
+  {
+    "name": "Humppilan yläaste",
+    "url": "https://humppila.inschool.fi"
+  },
+  {
+    "name": "Hyria koulutus Oy",
+    "url": "https://hyria.inschool.fi"
+  },
+  {
+    "name": "Hyrynsalmen koulutoimisto",
+    "url": "https://hyrynsalmi.inschool.fi"
+  },
+  {
+    "name": "Hyvinkään sivistystoimen hallinto",
+    "url": "https://hyvinkaa.inschool.fi"
+  },
+  {
+    "name": "Hämeenkyrön koulutoimisto",
+    "url": "https://hameenkyro.inschool.fi"
+  },
+  {
+    "name": "Hämeenlinnan kaupunki, Lasten ja nuorten palvelut",
+    "url": "https://hameenlinna.inschool.fi"
+  },
+  {
+    "name": "Högskolan på Åland, Mariehamn",
+    "url": "https://ha.inschool.fi"
+  },
+  {
+    "name": "Iin kunta Opetus ja varhaiskasvatuspalvelut, Ii",
+    "url": "https://ii.inschool.fi"
+  },
+  {
+    "name": "Iisalmen sivistyspalvelukeskus",
+    "url": "https://iisalmi.inschool.fi"
+  },
+  {
+    "name": "Iitin koulutoimisto",
+    "url": "https://iitti.inschool.fi"
+  },
+  {
+    "name": "Ikaalisten koulutoimisto",
+    "url": "https://ikaalinen.inschool.fi"
+  },
+  {
+    "name": "Ilmajoen koulutoimisto",
+    "url": "https://ilmajoki.inschool.fi"
+  },
+  {
+    "name": "Ilomantsin koulutoimisto",
+    "url": "https://ilomantsi.inschool.fi"
+  },
+  {
+    "name": "Imatran kaupunki, Opetuspalvelut",
+    "url": "https://imatra.inschool.fi"
+  },
+  {
+    "name": "Inarin koulutoimisto",
+    "url": "https://inari.inschool.fi"
+  },
+  {
+    "name": "Ingmanedu Kulttuurialan ammattiopisto, Siilinjärvi",
+    "url": "https://ingmanedu.inschool.fi"
+  },
+  {
+    "name": "Iso Kirja -opisto, Keuruu",
+    "url": "https://isokirja.inschool.fi"
+  },
+  {
+    "name": "Isojoen koulutoimisto",
+    "url": "https://isojoki.inschool.fi"
+  },
+  {
+    "name": "Isonkyrön koulutoimisto",
+    "url": "https://isokyro.inschool.fi"
+  },
+  {
+    "name": "Itä-Hämeen opisto, Hartola",
+    "url": "https://ihop.inschool.fi"
+  },
+  {
+    "name": "Itä-Suomen koulu",
+    "url": "https://itasuomenkoulu.inschool.fi"
+  },
+  {
+    "name": "Itä-Suomen Liikuntaopisto, Joensuu",
+    "url": "https://islo.inschool.fi"
+  },
+  {
+    "name": "Janakkalan koulutoimisto",
+    "url": "https://janakkala.inschool.fi"
+  },
+  {
+    "name": "Joensuun kaupunki, hyvinvointipalvelut, kasvatus ja opetus",
+    "url": "https://joensuu.inschool.fi"
+  },
+  {
+    "name": "Joensuun konservatorio",
+    "url": "https://joensuunkonservatorio.inschool.fi"
+  },
+  {
+    "name": "Joensuun steinerkoulu",
+    "url": "https://jnssteiner.inschool.fi"
+  },
+  {
+    "name": "Jokioisten koulutoimisto",
+    "url": "https://jokioinen.inschool.fi"
+  },
+  {
+    "name": "Joroisten koulutoimisto",
+    "url": "https://joroinen.inschool.fi"
+  },
+  {
+    "name": "Joutsan koulutoimisto",
+    "url": "https://joutsa.inschool.fi"
+  },
+  {
+    "name": "Juuan kunta / Sivistysosasto",
+    "url": "https://juuka.inschool.fi"
+  },
+  {
+    "name": "Juupajoen kunnan sivistystoimi, Juupajoki",
+    "url": "https://juupajoki.inschool.fi"
+  },
+  {
+    "name": "Juvan koulutoimisto",
+    "url": "https://juva.inschool.fi"
+  },
+  {
+    "name": "Jyväskylän kaupungin opetustoimi",
+    "url": "https://jyvaskyla.inschool.fi"
+  },
+  {
+    "name": "Jyväskylän koulutuskuntayhtymä",
+    "url": "https://gradia.inschool.fi"
+  },
+  {
+    "name": "Jyväskylän kristillinen koulu",
+    "url": "https://kristillinenkoulu.inschool.fi"
+  },
+  {
+    "name": "Jyväskylän Kristillinen Opisto",
+    "url": "https://jko.inschool.fi"
+  },
+  {
+    "name": "Jyväskylän normaalikoulu",
+    "url": "https://jkl-norssi.inschool.fi"
+  },
+  {
+    "name": "Jyväskylän palvelualan opisto",
+    "url": "https://jypao.inschool.fi"
+  },
+  {
+    "name": "Jyväskylän steinerkoulu",
+    "url": "https://jklsteinerkoulu.inschool.fi"
+  },
+  {
+    "name": "Jämijärven keskuskoulu",
+    "url": "https://jamijarvi.inschool.fi"
+  },
+  {
+    "name": "Jämsän Kristillinen Kansanopisto",
+    "url": "https://jamsanopisto.inschool.fi"
+  },
+  {
+    "name": "Jämsän sivistyspalvelukeskus",
+    "url": "https://jamsa.inschool.fi"
+  },
+  {
+    "name": "Jämsänjokilaakson musiikkiopisto",
+    "url": "https://jmo.inschool.fi"
+  },
+  {
+    "name": "Järvenpää",
+    "url": "https://jarvenpaa.inschool.fi"
+  },
+  {
+    "name": "Järviseudun ammatti-instituutti, Lappajärvi",
+    "url": "https://jamin.inschool.fi"
+  },
+  {
+    "name": "Kaarinan kaupunki / Koulutoimi",
+    "url": "https://kaarina.inschool.fi"
+  },
+  {
+    "name": "Kaavin koulu",
+    "url": "https://kaavi.inschool.fi"
+  },
+  {
+    "name": "Kainuun Opisto Oy, Mieslahti",
+    "url": "https://kainuunopisto.inschool.fi"
+  },
+  {
+    "name": "Kajaanin toinen aste (KAO/lukio)",
+    "url": "https://kajaaninkll.inschool.fi"
+  },
+  {
+    "name": "Kajaanin perusopetus",
+    "url": "https://kajaani.inschool.fi"
+  },
+  {
+    "name": "Kalajoen koulutoimisto",
+    "url": "https://kalajoki.inschool.fi"
+  },
+  {
+    "name": "Kalajoen Kristillinen Opisto / perusoppijakso",
+    "url": "https://kkro.inschool.fi"
+  },
+  {
+    "name": "Kalevan lukio, Tampere",
+    "url": "https://kalevanlukio.inschool.fi"
+  },
+  {
+    "name": "Kangasalan koulutoimisto",
+    "url": "https://kangasala.inschool.fi"
+  },
+  {
+    "name": "Kangasniemen koulutoimisto",
+    "url": "https://kangasniemi.inschool.fi"
+  },
+  {
+    "name": "Kankaanpään koulutoimisto",
+    "url": "https://kankaanpaa.inschool.fi"
+  },
+  {
+    "name": "Kankaanpään opisto",
+    "url": "https://kankaanpaanopisto.inschool.fi"
+  },
+  {
+    "name": "Kanneljärven opisto, Lohja",
+    "url": "https://kannelopisto.inschool.fi"
+  },
+  {
+    "name": "Kannonkosken koulu (0-9)",
+    "url": "https://kannonkoski.inschool.fi"
+  },
+  {
+    "name": "Kannuksen koulutoimisto",
+    "url": "https://kannus.inschool.fi"
+  },
+  {
+    "name": "Karkkilan koulutoimisto",
+    "url": "https://karkkila.inschool.fi"
+  },
+  {
+    "name": "Karkun evankelinen opisto/peruskoulu- ja lukiolinja, Sastamala",
+    "url": "https://keokarkku.inschool.fi"
+  },
+  {
+    "name": "Karstulan evankelinen opisto",
+    "url": "https://keokarstula.inschool.fi"
+  },
+  {
+    "name": "Karstulan/Kyyjärven esi- ja perusopetus sekä lukiokoulutus",
+    "url": "https://karstulakyyjarvi.inschool.fi"
+  },
+  {
+    "name": "Karvian yhtenäiskoulu",
+    "url": "https://karvia.inschool.fi"
+  },
+  {
+    "name": "Kaskisten koulu",
+    "url": "https://kaskinen.inschool.fi"
+  },
+  {
+    "name": "Kauhajoen kaupunki, kasvatuksen ja opetuksen toimiala",
+    "url": "https://kauhajoki.inschool.fi"
+  },
+  {
+    "name": "Kauhavan koulutoimisto",
+    "url": "https://kauhava.inschool.fi"
+  },
+  {
+    "name": "Kauniaisten koulutoimisto",
+    "url": "https://kauniainen.inschool.fi"
+  },
+  {
+    "name": "Kaustisen perusopetus ja lukiokoulutus",
+    "url": "https://kaustinen.inschool.fi"
+  },
+  {
+    "name": "Keiteleen sivistystoimisto",
+    "url": "https://keitele.inschool.fi"
+  },
+  {
+    "name": "Kelloseppäkoulu, Espoo",
+    "url": "https://kelloseppakoulu.inschool.fi"
+  },
+  {
+    "name": "Kemijärven koulutoimisto",
+    "url": "https://kemijarvi.inschool.fi"
+  },
+  {
+    "name": "Kemin koulutusvirasto",
+    "url": "https://kemi.inschool.fi"
+  },
+  {
+    "name": "Keminmaan koulutoimisto",
+    "url": "https://keminmaa.inschool.fi"
+  },
+  {
+    "name": "Kempeleen koulutoimisto",
+    "url": "https://kempele.inschool.fi"
+  },
+  {
+    "name": "Keravan Kasvatus- ja opetustoimi",
+    "url": "https://kerava.inschool.fi"
+  },
+  {
+    "name": "Keski-Pohjanmaan koulutusyhtymä",
+    "url": "https://kpedu.inschool.fi"
+  },
+  {
+    "name": "Keski-Uudenmaan kristillinen koulu, Järvenpää",
+    "url": "https://keukriko.inschool.fi"
+  },
+  {
+    "name": "Keuruun koulutoimisto",
+    "url": "https://keuruu.inschool.fi"
+  },
+  {
+    "name": "Kihniön yhtenäiskoulu (0-9)",
+    "url": "https://kihnio.inschool.fi"
+  },
+  {
+    "name": "Kiipulan ammattiopisto",
+    "url": "https://kiipula.inschool.fi"
+  },
+  {
+    "name": "Kiljavan opisto",
+    "url": "https://kiljava.inschool.fi"
+  },
+  {
+    "name": "Kimito skolkansli",
+    "url": "https://kimitoon.inschool.fi"
+  },
+  {
+    "name": "Kinnulan kunnan perusopetus ja lukiokoulutus",
+    "url": "https://kinnula.inschool.fi"
+  },
+  {
+    "name": "Kirkkonummen sivistyspalvelukeskus, Kirkkonummi",
+    "url": "https://kirkkonummi.inschool.fi"
+  },
+  {
+    "name": "Kirkonkylän koulu (1-6), Myrskylä",
+    "url": "https://myrskyla.inschool.fi"
+  },
+  {
+    "name": "Kiteen Evankelinen Kansanopisto",
+    "url": "https://keko.inschool.fi"
+  },
+  {
+    "name": "Kiteen koulutoimisto",
+    "url": "https://kitee.inschool.fi"
+  },
+  {
+    "name": "Kittilän koulutoimisto",
+    "url": "https://kittila.inschool.fi"
+  },
+  {
+    "name": "Kiuruveden koulutoimisto",
+    "url": "https://kiuruvesi.inschool.fi"
+  },
+  {
+    "name": "Koivupuhdon koulu, Merijärvi",
+    "url": "https://merijarvi.inschool.fi"
+  },
+  {
+    "name": "Kokemäen koulutoimisto",
+    "url": "https://kokemaki.inschool.fi"
+  },
+  {
+    "name": "Kokkolan sivistyskeskus",
+    "url": "https://kokkola.inschool.fi"
+  },
+  {
+    "name": "Kolarin koulutoimisto",
+    "url": "https://kolari.inschool.fi"
+  },
+  {
+    "name": "Kolmen kampuksen urheiluopisto, Lahti",
+    "url": "https://urheiluopisto3k.inschool.fi"
+  },
+  {
+    "name": "Konneveden koulutoimisto",
+    "url": "https://konnevesi.inschool.fi"
+  },
+  {
+    "name": "Kontiolahden koulutoimisto",
+    "url": "https://kontiolahti.inschool.fi"
+  },
+  {
+    "name": "Korvatunturin koulu ja Savukosken lukio",
+    "url": "https://savukoski.inschool.fi"
+  },
+  {
+    "name": "Kosken TI kunta, Koulutoimi",
+    "url": "https://koski.inschool.fi"
+  },
+  {
+    "name": "Kotka Svenska Samskola",
+    "url": "https://kotkasamskola.inschool.fi"
+  },
+  {
+    "name": "Kotkan kaupungin hyvinvointipalvelu / Opetustoimi, Kotka",
+    "url": "https://kotka.inschool.fi"
+  },
+  {
+    "name": "Koulutuskeskus JEDU",
+    "url": "https://jedu.inschool.fi"
+  },
+  {
+    "name": "Koulutuskeskus Salpaus, Lahti",
+    "url": "https://salpaus.inschool.fi"
+  },
+  {
+    "name": "Koulutuskuntayhtymä Tavastia",
+    "url": "https://tavastia.inschool.fi"
+  },
+  {
+    "name": "Kouvolan koulutoimisto",
+    "url": "https://kouvola.inschool.fi"
+  },
+  {
+    "name": "Kouvolan Ammattiopisto Oy",
+    "url": "https://eduko.inschool.fi"
+  },
+  {
+    "name": "KSAK Oy / Koillis-Suomen Aikuiskoulutus",
+    "url": "https://ksak.inschool.fi"
+  },
+  {
+    "name": "Kuhmoisten sivistystoimisto",
+    "url": "https://kuhmoinen.inschool.fi"
+  },
+  {
+    "name": "Kuhmon kaupungin perusopetus ja lukio",
+    "url": "https://kuhmo.inschool.fi"
+  },
+  {
+    "name": "Kuopion kaupunki, kasvun ja oppimisen palvelualue",
+    "url": "https://kuopio.inschool.fi"
+  },
+  {
+    "name": "Kuopion konservatorio",
+    "url": "https://kuopionkonservatorio.inschool.fi"
+  },
+  {
+    "name": "Kuopion kristillinen yhtenäiskoulu (0-9)",
+    "url": "https://kukri.inschool.fi"
+  },
+  {
+    "name": "Kuopion steinerkoulu Virkkula",
+    "url": "https://kuopionsteiner.inschool.fi"
+  },
+  {
+    "name": "Kuortaneen sivistystoimisto",
+    "url": "https://kuortane.inschool.fi"
+  },
+  {
+    "name": "Kuortaneen urheiluopisto",
+    "url": "https://kuortaneenuo.inschool.fi"
+  },
+  {
+    "name": "Kurikan koulutoimisto",
+    "url": "https://kurikka.inschool.fi"
+  },
+  {
+    "name": "Kuula-opisto / Kuula-institutet",
+    "url": "https://kuula.inschool.fi"
+  },
+  {
+    "name": "Kuusamon koulutoimisto",
+    "url": "https://kuusamo.inschool.fi"
+  },
+  {
+    "name": "Kärkölän sivistystoimisto",
+    "url": "https://karkola.inschool.fi"
+  },
+  {
+    "name": "Kärsämäen koulutoimisto",
+    "url": "https://karsamaki.inschool.fi"
+  },
+  {
+    "name": "Lahden kansanopisto",
+    "url": "https://lahdenkansanopisto.inschool.fi"
+  },
+  {
+    "name": "Lahden kaupunki, Perusopetus- ja lukiokoulutuspalvelut",
+    "url": "https://lahti.inschool.fi"
+  },
+  {
+    "name": "Lahden konservatorio",
+    "url": "https://concis.inschool.fi"
+  },
+  {
+    "name": "Lahden kristillinen koulu",
+    "url": "https://krkoulu.inschool.fi"
+  },
+  {
+    "name": "Lahden Steiner-koulu",
+    "url": "https://lahdensteiner.inschool.fi"
+  },
+  {
+    "name": "Laihian koulutoimisto",
+    "url": "https://laihia.inschool.fi"
+  },
+  {
+    "name": "Laitilan koulutoimisto, Laitila",
+    "url": "https://laitila.inschool.fi"
+  },
+  {
+    "name": "Lapin yliopiston harjoittelukoulu",
+    "url": "https://harjoittelukoulu.inschool.fi"
+  },
+  {
+    "name": "Lapinjärven koulutoimisto",
+    "url": "https://lapinjarvi.inschool.fi"
+  },
+  {
+    "name": "Lapinlahden koulutoimisto",
+    "url": "https://lapinlahti.inschool.fi"
+  },
+  {
+    "name": "Lappajärven yhteiskoulu",
+    "url": "https://lappajarvi.inschool.fi"
+  },
+  {
+    "name": "Lappeenrannan kouluvirasto",
+    "url": "https://lappeenranta.inschool.fi"
+  },
+  {
+    "name": "Lappeenrannan steinerkoulu",
+    "url": "https://lprsteiner.inschool.fi"
+  },
+  {
+    "name": "Lapuan kaupunki",
+    "url": "https://lapua.inschool.fi"
+  },
+  {
+    "name": "Laukaan koulutoimisto",
+    "url": "https://laukaa.inschool.fi"
+  },
+  {
+    "name": "Lemin koulutoimisto",
+    "url": "https://lemi.inschool.fi"
+  },
+  {
+    "name": "Lempäälän sivistystoimisto",
+    "url": "https://lempaala.inschool.fi"
+  },
+  {
+    "name": "Leppävirran koulutoimisto",
+    "url": "https://leppavirta.inschool.fi"
+  },
+  {
+    "name": "Lestin koulu (1-9), Lestijärvi",
+    "url": "https://lestijarvi.inschool.fi"
+  },
+  {
+    "name": "Liedon koulutoimisto",
+    "url": "https://lieto.inschool.fi"
+  },
+  {
+    "name": "Lieksan koulutoimisto",
+    "url": "https://lieksa.inschool.fi"
+  },
+  {
+    "name": "Lieksan kristillinen opisto",
+    "url": "https://lkro.inschool.fi"
+  },
+  {
+    "name": "Limingan koulutoimisto",
+    "url": "https://liminka.inschool.fi"
+  },
+  {
+    "name": "Liperin koulutoimisto",
+    "url": "https://liperi.inschool.fi"
+  },
+  {
+    "name": "Lohjan kaupunki",
+    "url": "https://lohja.inschool.fi"
+  },
+  {
+    "name": "Loimaan evankelinen opisto",
+    "url": "https://leko.inschool.fi"
+  },
+  {
+    "name": "Loimaan koulutoimisto",
+    "url": "https://loimaa.inschool.fi"
+  },
+  {
+    "name": "Lopen koulutoimisto",
+    "url": "https://loppi.inschool.fi"
+  },
+  {
+    "name": "Lounais-Suomen koulutuskuntayhtymä",
+    "url": "https://novida.inschool.fi"
+  },
+  {
+    "name": "Loviisan koulutoimisto",
+    "url": "https://loviisa.inschool.fi"
+  },
+  {
+    "name": "Luhangan koulu",
+    "url": "https://luhanka.inschool.fi"
+  },
+  {
+    "name": "Luksia, Länsi-Uudenmaan koulutuskuntayhtymä, Lohja",
+    "url": "https://luksia.inschool.fi"
+  },
+  {
+    "name": "Lumijoen peruskoulu (0-9)",
+    "url": "https://lumijoki.inschool.fi"
+  },
+  {
+    "name": "Luumäen sivistystoimisto",
+    "url": "https://luumaki.inschool.fi"
+  },
+  {
+    "name": "Marttilan koulu",
+    "url": "https://marttila.inschool.fi"
+  },
+  {
+    "name": "Maskun koulutoimisto",
+    "url": "https://masku.inschool.fi"
+  },
+  {
+    "name": "MERCURIA Kauppiaitten Kauppaoppilaitos, Vantaa",
+    "url": "https://mercuria.inschool.fi"
+  },
+  {
+    "name": "Merikarvian sivistystoimi",
+    "url": "https://merikarvia.inschool.fi"
+  },
+  {
+    "name": "Miehikkälän koulutoimisto",
+    "url": "https://miehikkala.inschool.fi"
+  },
+  {
+    "name": "Mikaelskolan",
+    "url": "https://mikaelskolan.inschool.fi"
+  },
+  {
+    "name": "Mikkelin opetus- ja koulutuspalvelut",
+    "url": "https://mikkeli.inschool.fi"
+  },
+  {
+    "name": "Muhoksen koulutoimisto",
+    "url": "https://muhos.inschool.fi"
+  },
+  {
+    "name": "Muonion koulutoimisto",
+    "url": "https://muonio.inschool.fi"
+  },
+  {
+    "name": "Muuramen koulutoimisto",
+    "url": "https://muurame.inschool.fi"
+  },
+  {
+    "name": "Mynämäen koulutoimi",
+    "url": "https://mynamaki.inschool.fi"
+  },
+  {
+    "name": "Mäntsälän koulutoimisto, Mäntsälä",
+    "url": "https://mantsala.inschool.fi"
+  },
+  {
+    "name": "Mänttä-Vilppulan koulutoimisto",
+    "url": "https://manttavilppula.inschool.fi"
+  },
+  {
+    "name": "Mäntyharjun koulutoimisto",
+    "url": "https://mantyharju.inschool.fi"
+  },
+  {
+    "name": "Naantalin sivistystoimisto",
+    "url": "https://naantali.inschool.fi"
+  },
+  {
+    "name": "Nakkilan koulutoimisto",
+    "url": "https://nakkila.inschool.fi"
+  },
+  {
+    "name": "Nivalan koulutoimisto",
+    "url": "https://nivala.inschool.fi"
+  },
+  {
+    "name": "Nokian kaupungin sivistyspalvelut",
+    "url": "https://nokia.inschool.fi"
+  },
+  {
+    "name": "Nousiaisten koulutoimisto",
+    "url": "https://nousiainen.inschool.fi"
+  },
+  {
+    "name": "Nuorten Ystävien koulu ja Pohjolan koulu, Muhos",
+    "url": "https://nuortenystavat.inschool.fi"
+  },
+  {
+    "name": "Nurmeksen perusopetus ja lukiokoulutus",
+    "url": "https://nurmes.inschool.fi"
+  },
+  {
+    "name": "Nurmijärven kunnan koulutuspalvelut, Nurmijärvi",
+    "url": "https://nurmijarvi.inschool.fi"
+  },
+  {
+    "name": "Närpes stad, bildningskansli",
+    "url": "https://narpes.inschool.fi"
+  },
+  {
+    "name": "Omnia, Espoo",
+    "url": "https://omnia.inschool.fi"
+  },
+  {
+    "name": "Optima",
+    "url": "https://optimaedu.inschool.fi"
+  },
+  {
+    "name": "Orimattilan sivistyspalvelukeskus",
+    "url": "https://orimattila.inschool.fi"
+  },
+  {
+    "name": "Oripään koulu, Oripää",
+    "url": "https://oripaa.inschool.fi"
+  },
+  {
+    "name": "Oriveden koulutoimisto",
+    "url": "https://orivesi.inschool.fi"
+  },
+  {
+    "name": "Oulaisten sivistyspalvelukeskus",
+    "url": "https://oulainen.inschool.fi"
+  },
+  {
+    "name": "Oulun konservatorio",
+    "url": "https://oulunkonservatorio.inschool.fi"
+  },
+  {
+    "name": "Oulun kristillinen koulu (0-9)",
+    "url": "https://oulunkristillinen.inschool.fi"
+  },
+  {
+    "name": "Oulun normaalikoulu",
+    "url": "https://onk.inschool.fi"
+  },
+  {
+    "name": "Oulun Palvelualan Opisto",
+    "url": "https://opao.inschool.fi"
+  },
+  {
+    "name": "Koulutuskuntayhtymä OSAO",
+    "url": "https://osao.inschool.fi"
+  },
+  {
+    "name": "Oulun sivistys- ja kulttuuripalvelut",
+    "url": "https://ouka.inschool.fi"
+  },
+  {
+    "name": "Oulun steinerkoulu",
+    "url": "https://oulunsteinerkoulu.inschool.fi"
+  },
+  {
+    "name": "Outokummun sivistysvirasto",
+    "url": "https://outokumpu.inschool.fi"
+  },
+  {
+    "name": "Paasikivi-Opisto, Turku",
+    "url": "https://paasikiviopisto.inschool.fi"
+  },
+  {
+    "name": "Padasjoen koulutoimisto",
+    "url": "https://padasjoki.inschool.fi"
+  },
+  {
+    "name": "Paimion koulutoimisto",
+    "url": "https://paimio.inschool.fi"
+  },
+  {
+    "name": "Paltamon koulutoimisto",
+    "url": "https://paltamo.inschool.fi"
+  },
+  {
+    "name": "Palvelualan opisto Kuopio",
+    "url": "https://paok.inschool.fi"
+  },
+  {
+    "name": "Parikkalan perusopetus ja Parikkalan lukio",
+    "url": "https://parikkala.inschool.fi"
+  },
+  {
+    "name": "Parkanon koulutoimisto",
+    "url": "https://parkano.inschool.fi"
+  },
+  {
+    "name": "Pelastusopisto, Kuopio",
+    "url": "https://pelastusopisto.inschool.fi"
+  },
+  {
+    "name": "Pelkosenniemen koulu",
+    "url": "https://pelkosenniemi.inschool.fi"
+  },
+  {
+    "name": "Pellon koulutoimisto",
+    "url": "https://pello.inschool.fi"
+  },
+  {
+    "name": "Perhon koulutoimisto",
+    "url": "https://stay.inschool.fi"
+  },
+  {
+    "name": "Peräpohjolan Opisto, Tornio",
+    "url": "https://ppo.inschool.fi"
+  },
+  {
+    "name": "Petäjäveden koulutoimisto",
+    "url": "https://petajavesi.inschool.fi"
+  },
+  {
+    "name": "Pieksämäen koulutoimisto",
+    "url": "https://pieksamaki.inschool.fi"
+  },
+  {
+    "name": "Pielaveden koulutoimisto",
+    "url": "https://pielavesi.inschool.fi"
+  },
+  {
+    "name": "Pietarsaaren koulutusvirasto",
+    "url": "https://jakobstad.inschool.fi"
+  },
+  {
+    "name": "Pihtiputaan koulutoimisto",
+    "url": "https://pihtipudas.inschool.fi"
+  },
+  {
+    "name": "Pirkkalan Lasten ja nuorten koulutus",
+    "url": "https://pirkkala.inschool.fi"
+  },
+  {
+    "name": "Pohjantähti-opisto, Kemi",
+    "url": "https://pto.inschool.fi"
+  },
+  {
+    "name": "Pohjoisen Keski-Suomen ammattiopisto",
+    "url": "https://poke.inschool.fi"
+  },
+  {
+    "name": "Pohjois-Karjalan koulutuskuntayhtymä",
+    "url": "https://riveria.inschool.fi"
+  },
+  {
+    "name": "Pohjois-Savon opisto, Kuopio",
+    "url": "https://psko.inschool.fi"
+  },
+  {
+    "name": "Polvijärven koulutoimisto",
+    "url": "https://polvijarvi.inschool.fi"
+  },
+  {
+    "name": "Pomarkun koulutoimisto",
+    "url": "https://pomarkku.inschool.fi"
+  },
+  {
+    "name": "Porin kasvatus- ja opetusvirasto",
+    "url": "https://pori.inschool.fi"
+  },
+  {
+    "name": "Porin Kristillinen Koulu",
+    "url": "https://pokri.inschool.fi"
+  },
+  {
+    "name": "Porin seudun steinerkoulu",
+    "url": "https://porinsteinerkoulu.inschool.fi"
+  },
+  {
+    "name": "Pornaisten koulutoimisto",
+    "url": "https://pornainen.inschool.fi"
+  },
+  {
+    "name": "Portaanpään kristillinen opisto",
+    "url": "https://portaanpaa.inschool.fi"
+  },
+  {
+    "name": "Porvoon kaupunki, Kasvu ja oppiminen / Borgå stad, Växande och lärande",
+    "url": "https://porvoo.inschool.fi"
+  },
+  {
+    "name": "Posion peruskoulu (0-9), Posio",
+    "url": "https://posio.inschool.fi"
+  },
+  {
+    "name": "Pudasjärven koulutoimisto",
+    "url": "https://pudasjarvi.inschool.fi"
+  },
+  {
+    "name": "Pukkilan koulutoimisto",
+    "url": "https://pukkila.inschool.fi"
+  },
+  {
+    "name": "Punkalaitumen koulutoimisto",
+    "url": "https://punkalaidun.inschool.fi"
+  },
+  {
+    "name": "Puolangan sivistystoimi",
+    "url": "https://puolanka.inschool.fi"
+  },
+  {
+    "name": "Puumalan yhtenäiskoulu (0-9) ja varhaiskasvatus",
+    "url": "https://puumala.inschool.fi"
+  },
+  {
+    "name": "Pyhtään koulutoimisto",
+    "url": "https://pyhtaa.inschool.fi"
+  },
+  {
+    "name": "Pyhäjoen koulutoimisto",
+    "url": "https://pyhajoki.inschool.fi"
+  },
+  {
+    "name": "Pyhäjärven sivistystoimisto",
+    "url": "https://pyhajarvi.inschool.fi"
+  },
+  {
+    "name": "Pyhännän koulu",
+    "url": "https://pyhanta.inschool.fi"
+  },
+  {
+    "name": "Pyhärannan koulutoimisto",
+    "url": "https://pyharanta.inschool.fi"
+  },
+  {
+    "name": "Pälkäneen koulutoimisto",
+    "url": "https://palkane.inschool.fi"
+  },
+  {
+    "name": "Pöytyän koulutoimisto",
+    "url": "https://poytya.inschool.fi"
+  },
+  {
+    "name": "Raahen koulutuskuntayhtymä",
+    "url": "https://raahenedu.inschool.fi"
+  },
+  {
+    "name": "Raahen Porvari- ja Kauppakoulu",
+    "url": "https://rpkk.inschool.fi"
+  },
+  {
+    "name": "Raahen sivistyspalvelukeskus",
+    "url": "https://raahe.inschool.fi"
+  },
+  {
+    "name": "Raision seudun koulutuskuntayhtymä/Rasekon ammattiopisto ja Rasekon aikuisopisto Timali",
+    "url": "https://raseko.inschool.fi"
+  },
+  {
+    "name": "Raision sivistyskeskus",
+    "url": "https://raisio.inschool.fi"
+  },
+  {
+    "name": "Rantasalmen koulutoimisto",
+    "url": "https://rantasalmi.inschool.fi"
+  },
+  {
+    "name": "Ranuan koulutoimisto",
+    "url": "https://ranua.inschool.fi"
+  },
+  {
+    "name": "Ranuan kristillinen kansanopisto",
+    "url": "https://rakrowilma.inschool.fi"
+  },
+  {
+    "name": "Raudaskylän Kristillinen Opisto, Ylivieska",
+    "url": "https://rko.inschool.fi"
+  },
+  {
+    "name": "Rauman freinetkoulu, Rauma",
+    "url": "https://raumanfreinetkoulu.inschool.fi"
+  },
+  {
+    "name": "Rauman kaupungin sivistystoimiala",
+    "url": "https://rauma.inschool.fi"
+  },
+  {
+    "name": "Rauman normaalikoulu",
+    "url": "https://rnkutu.inschool.fi"
+  },
+  {
+    "name": "Rautalammin perusopetus ja lukiokoulutus",
+    "url": "https://rautalampi.inschool.fi"
+  },
+  {
+    "name": "Rautavaaran koulutoimisto",
+    "url": "https://rautavaara.inschool.fi"
+  },
+  {
+    "name": "Rautjärven perusopetus ja lukiokoulutus",
+    "url": "https://rautjarvi.inschool.fi"
+  },
+  {
+    "name": "Reisjärven koulutoimisto",
+    "url": "https://reisjarvi.inschool.fi"
+  },
+  {
+    "name": "Reisjärven kristillinen opisto",
+    "url": "https://rkropisto.inschool.fi"
+  },
+  {
+    "name": "Riihimäen kasvatus- ja opetuskeskus/lukio-opetus",
+    "url": "https://riihimaki.inschool.fi"
+  },
+  {
+    "name": "Riihimäen kasvatus- ja opetuskeskus/perusopetus",
+    "url": "https://eduriihimaki.inschool.fi"
+  },
+  {
+    "name": "Ristijärven keskuskoulu (0-9)",
+    "url": "https://ristijarvi.inschool.fi"
+  },
+  {
+    "name": "Rovala-Opisto, Rovaniemi",
+    "url": "https://rovala.inschool.fi"
+  },
+  {
+    "name": "Rovaniemen Steinerkoulu, Rovaniemi",
+    "url": "https://rovaniemensteiner.inschool.fi"
+  },
+  {
+    "name": "Rovaniemi",
+    "url": "https://rovaniemi.inschool.fi"
+  },
+  {
+    "name": "Ruokolahden koulutoimisto",
+    "url": "https://ruokolahti.inschool.fi"
+  },
+  {
+    "name": "Ruoveden koulutoimisto",
+    "url": "https://ruovesi.inschool.fi"
+  },
+  {
+    "name": "Ruskon koulutoimisto",
+    "url": "https://rusko.inschool.fi"
+  },
+  {
+    "name": "Rääkkylän yhtenäiskoulu (0-9)",
+    "url": "https://raakkyla.inschool.fi"
+  },
+  {
+    "name": "Saamelaisalueen koulutuskeskus, Inari",
+    "url": "https://sogsakk.inschool.fi"
+  },
+  {
+    "name": "Saarijärven Sivistyspalvelut, Saarijärvi",
+    "url": "https://saarijarvi.inschool.fi"
+  },
+  {
+    "name": "saaristokaupunki Parainen, sivistysosasto / skärgårdsstaden Pargas, bildningsavdelningen",
+    "url": "https://pargas.inschool.fi"
+  },
+  {
+    "name": "Saimaan ammattiopisto Sampo",
+    "url": "https://edusampo.inschool.fi"
+  },
+  {
+    "name": "Sallan koulutoimisto",
+    "url": "https://salla.inschool.fi"
+  },
+  {
+    "name": "Salon kaupunki, Lasten ja nuorten palvelut",
+    "url": "https://salo.inschool.fi"
+  },
+  {
+    "name": "Salon seudun ammattiopisto",
+    "url": "https://sskky.inschool.fi"
+  },
+  {
+    "name": "SAMIedu",
+    "url": "https://samiedu.inschool.fi"
+  },
+  {
+    "name": "Sammatin vapaa kyläkoulu",
+    "url": "https://svk.inschool.fi"
+  },
+  {
+    "name": "SASKY",
+    "url": "https://sasky.inschool.fi"
+  },
+  {
+    "name": "SASKY lukiokoulutus",
+    "url": "https://saskylukio.inschool.fi"
+  },
+  {
+    "name": "Sastamalan kaupunki",
+    "url": "https://sastamala.inschool.fi"
+  },
+  {
+    "name": "Sataedu",
+    "url": "https://sataedu.inschool.fi"
+  },
+  {
+    "name": "Sateenkaaren erityiskoulu, Sateenkaaren koulun kuntayhtymä, Pieksämäki",
+    "url": "https://sateenkaarenkoulu.inschool.fi"
+  },
+  {
+    "name": "Satulavuoren koulu, Turku",
+    "url": "https://lauste.inschool.fi"
+  },
+  {
+    "name": "Sauvon koulutoimisto",
+    "url": "https://sauvo.inschool.fi"
+  },
+  {
+    "name": "Savitaipaleen koulutoimisto",
+    "url": "https://savitaipale.inschool.fi"
+  },
+  {
+    "name": "Savon ammattiopisto ja Varkauden lukio",
+    "url": "https://sakky.inschool.fi"
+  },
+  {
+    "name": "Savonlinnan kansanopisto",
+    "url": "https://sko.inschool.fi"
+  },
+  {
+    "name": "Savonlinnan sivistysvirasto",
+    "url": "https://savonlinna.inschool.fi"
+  },
+  {
+    "name": "Sedu",
+    "url": "https://sedu.inschool.fi"
+  },
+  {
+    "name": "Seinäjoen sivistyskeskus, Seinäjoki",
+    "url": "https://seinajoki.inschool.fi"
+  },
+  {
+    "name": "STEP-koulutus",
+    "url": "https://step.inschool.fi"
+  },
+  {
+    "name": "Sievin koulutoimisto",
+    "url": "https://sievi.inschool.fi"
+  },
+  {
+    "name": "Siikaisten koulutoimisto",
+    "url": "https://siikainen.inschool.fi"
+  },
+  {
+    "name": "Siikajoen koulutoimisto",
+    "url": "https://siikajoki.inschool.fi"
+  },
+  {
+    "name": "Siikalatvan koulutoimisto",
+    "url": "https://siikalatva.inschool.fi"
+  },
+  {
+    "name": "Siilinjärven koulutoimisto",
+    "url": "https://siilinjarvi.inschool.fi"
+  },
+  {
+    "name": "Simon koulutoimisto",
+    "url": "https://simo.inschool.fi"
+  },
+  {
+    "name": "Sinervän koulukeskus (0-9), Multia",
+    "url": "https://multia.inschool.fi"
+  },
+  {
+    "name": "Sipoon koulutoimisto",
+    "url": "https://sipoo.inschool.fi"
+  },
+  {
+    "name": "Siuntion koulutoimisto",
+    "url": "https://siuntio.inschool.fi"
+  },
+  {
+    "name": "Skolkansliet i Ingå",
+    "url": "https://inga.inschool.fi"
+  },
+  {
+    "name": "Skolkansliet i Korsholm",
+    "url": "https://korsholm.inschool.fi"
+  },
+  {
+    "name": "Kristinestads skolväsende- Kristiinankaupungin koulutoimi",
+    "url": "https://krs.inschool.fi"
+  },
+  {
+    "name": "Skolkansliet i Kronoby",
+    "url": "https://kronoby.inschool.fi"
+  },
+  {
+    "name": "Skolkansliet i Larsmo",
+    "url": "https://larsmo.inschool.fi"
+  },
+  {
+    "name": "Skolkansliet i Malax",
+    "url": "https://malax.inschool.fi"
+  },
+  {
+    "name": "Skolkansliet i Korsnäs",
+    "url": "https://korsnas.inschool.fi"
+  },
+  {
+    "name": "Skolkansliet i Pedersöre",
+    "url": "https://pedersore.inschool.fi"
+  },
+  {
+    "name": "Sodankylän koulutoimisto",
+    "url": "https://sodankyla.inschool.fi"
+  },
+  {
+    "name": "Soinin yhtenäiskoulu (0-9)",
+    "url": "https://soini.inschool.fi"
+  },
+  {
+    "name": "Someron koulutoimisto",
+    "url": "https://somero.inschool.fi"
+  },
+  {
+    "name": "Sonkajärven koulutoimisto",
+    "url": "https://sonkajarvi.inschool.fi"
+  },
+  {
+    "name": "Sorin Sirkuskoulu, Tampere",
+    "url": "https://sorinsirkus.inschool.fi"
+  },
+  {
+    "name": "Sotkamon koulutoimisto",
+    "url": "https://sotkamo.inschool.fi"
+  },
+  {
+    "name": "Sulkavan koulutoimisto",
+    "url": "https://sulkava.inschool.fi"
+  },
+  {
+    "name": "Suomen Adventtikirkon koulut",
+    "url": "https://sdakoulut.inschool.fi"
+  },
+  {
+    "name": "Suomen Nuoriso-opisto, Mikkeli",
+    "url": "https://sno.inschool.fi"
+  },
+  {
+    "name": "Suomen Urheiluopisto",
+    "url": "https://vierumaki.inschool.fi"
+  },
+  {
+    "name": "Suomen ympäristöopisto SYKLI, Riihimäki",
+    "url": "https://sykli.inschool.fi"
+  },
+  {
+    "name": "Suomen Yrittäjäopisto",
+    "url": "https://syo.inschool.fi"
+  },
+  {
+    "name": "Suomussalmen sivistystoimisto",
+    "url": "https://suomussalmi.inschool.fi"
+  },
+  {
+    "name": "Suonenjoen koulutoimisto",
+    "url": "https://suonenjoki.inschool.fi"
+  },
+  {
+    "name": "Suupohjan ammatti-instituutti",
+    "url": "https://suupohja.inschool.fi"
+  },
+  {
+    "name": "Svenska Privatskolan i Uleåborg",
+    "url": "https://spsu.inschool.fi"
+  },
+  {
+    "name": "Svenska samskolan i Tammerfors",
+    "url": "https://sst.inschool.fi"
+  },
+  {
+    "name": "Sysmän koulutoimisto",
+    "url": "https://sysma.inschool.fi"
+  },
+  {
+    "name": "Säkylän koulutoimisto",
+    "url": "https://sakyla.inschool.fi"
+  },
+  {
+    "name": "Taikatahdin koulu, Oulu",
+    "url": "https://taikatahti.inschool.fi"
+  },
+  {
+    "name": "Tainionmäen koulu (0-9), Kivijärvi",
+    "url": "https://kivijarvi.inschool.fi"
+  },
+  {
+    "name": "Taipalsaaren koulutoimisto",
+    "url": "https://taipalsaari.inschool.fi"
+  },
+  {
+    "name": "Taito Pirkanmaa ry Näpsä-käsityökoulu",
+    "url": "https://napsa.inschool.fi"
+  },
+  {
+    "name": "Taivalkosken sivistystoimisto",
+    "url": "https://taivalkoski.inschool.fi"
+  },
+  {
+    "name": "Taivassalon koulutoimisto",
+    "url": "https://taivassalo.inschool.fi"
+  },
+  {
+    "name": "Tammelan sivistystoimisto, Tammela",
+    "url": "https://tammela.inschool.fi"
+  },
+  {
+    "name": "Tampereen kaupunki, perusopetus",
+    "url": "https://opetustampere.inschool.fi"
+  },
+  {
+    "name": "Tampereen konservatorio",
+    "url": "https://konservatorio.inschool.fi"
+  },
+  {
+    "name": "Tampereen kuntakokeilu Työllisyydenhoidon palveluyksikkö, TYPA, Tampere",
+    "url": "https://typa.inschool.fi"
+  },
+  {
+    "name": "Tampereen normaalikoulu",
+    "url": "https://tyn.inschool.fi"
+  },
+  {
+    "name": "Tampereen Rudolf Steiner-koulu",
+    "url": "https://tampereensteinerkoulu.inschool.fi"
+  },
+  {
+    "name": "Tampereen toisen asteen koulutus",
+    "url": "https://edutampere.inschool.fi"
+  },
+  {
+    "name": "Tampereen yhteiskoulun lukio",
+    "url": "https://tyk.inschool.fi"
+  },
+  {
+    "name": "Tanhuvaaran urheiluopisto",
+    "url": "https://tanhuvaara.inschool.fi"
+  },
+  {
+    "name": "TAO, Turun Ammattiopisto",
+    "url": "https://taos.inschool.fi"
+  },
+  {
+    "name": "Tervolan koulutoimisto",
+    "url": "https://tervola.inschool.fi"
+  },
+  {
+    "name": "Tervon yhtenäiskoulu (0-9)",
+    "url": "https://tervo.inschool.fi"
+  },
+  {
+    "name": "Teuvan sivistystoimisto",
+    "url": "https://teuva.inschool.fi"
+  },
+  {
+    "name": "Tohmajärven koulutoimisto",
+    "url": "https://tohmajarvi.inschool.fi"
+  },
+  {
+    "name": "Toholammin sivistystoimisto",
+    "url": "https://toholampi.inschool.fi"
+  },
+  {
+    "name": "Toholammin varhaiskasvatus",
+    "url": "https://toholampivaka.inschool.fi"
+  },
+  {
+    "name": "Toivakan koulukeskus (0-9)",
+    "url": "https://toivakka.inschool.fi"
+  },
+  {
+    "name": "Tornion kouluvirasto",
+    "url": "https://tornio.inschool.fi"
+  },
+  {
+    "name": "TTS Työtehoseura",
+    "url": "https://tts.inschool.fi"
+  },
+  {
+    "name": "Turun kaupunki",
+    "url": "https://turku.inschool.fi"
+  },
+  {
+    "name": "Turun konservatorio",
+    "url": "https://turunkonservatorio.inschool.fi"
+  },
+  {
+    "name": "Linnasmäen opisto",
+    "url": "https://linnas.inschool.fi"
+  },
+  {
+    "name": "Turun normaalikoulu",
+    "url": "https://tnkutu.inschool.fi"
+  },
+  {
+    "name": "Turun Steiner-koulu",
+    "url": "https://turunsteinerkoulu.inschool.fi"
+  },
+  {
+    "name": "Tuusniemen koulutoimisto",
+    "url": "https://tuusniemi.inschool.fi"
+  },
+  {
+    "name": "Tuusulan sivistystoimi",
+    "url": "https://tuusula.inschool.fi"
+  },
+  {
+    "name": "Tyrnävän koulutoimisto",
+    "url": "https://tyrnava.inschool.fi"
+  },
+  {
+    "name": "Työväen Akatemia, Kauniainen",
+    "url": "https://akatemia.inschool.fi"
+  },
+  {
+    "name": "Ulvilan koulutoimisto",
+    "url": "https://ulvila.inschool.fi"
+  },
+  {
+    "name": "Urjalan sivistystoimisto",
+    "url": "https://urjala.inschool.fi"
+  },
+  {
+    "name": "Utajärven kunta, sivistyspalvelut",
+    "url": "https://utajarvi.inschool.fi"
+  },
+  {
+    "name": "Utsjoen sivistystoimisto",
+    "url": "https://utsjoki.inschool.fi"
+  },
+  {
+    "name": "Uudenkaupungin sivistyspalvelukeskus",
+    "url": "https://uusikaupunki.inschool.fi"
+  },
+  {
+    "name": "Uuraisten koulutoimisto",
+    "url": "https://uurainen.inschool.fi"
+  },
+  {
+    "name": "Vaalan koulutoimisto",
+    "url": "https://vaala.inschool.fi"
+  },
+  {
+    "name": "Vaasan sivistystoimi",
+    "url": "https://vaasa.inschool.fi"
+  },
+  {
+    "name": "Valkeakosken ammattiopisto",
+    "url": "https://vaao.inschool.fi"
+  },
+  {
+    "name": "Valkeakosken kasvatus- ja opetustoimisto",
+    "url": "https://valkeakoski.inschool.fi"
+  },
+  {
+    "name": "Valkealan kristillinen kansanopisto, Kouvola",
+    "url": "https://valkealanopisto.inschool.fi"
+  },
+  {
+    "name": "Valtion koulukodit",
+    "url": "https://valtionkoulukodit.inschool.fi"
+  },
+  {
+    "name": "Vantaan kaupunki",
+    "url": "https://vantaa.inschool.fi"
+  },
+  {
+    "name": "Vantaan seudun steinerkoulu",
+    "url": "https://vantaansteiner.inschool.fi"
+  },
+  {
+    "name": "Varalan Urheiluopisto, Tampere",
+    "url": "https://varala.inschool.fi"
+  },
+  {
+    "name": "Varkauden kaupungin sivistystoimisto",
+    "url": "https://varkaus.inschool.fi"
+  },
+  {
+    "name": "Vasa övningsskola",
+    "url": "https://vos.inschool.fi"
+  },
+  {
+    "name": "Vehmaan koulutoimisto",
+    "url": "https://vehmaa.inschool.fi"
+  },
+  {
+    "name": "Vesannon yhtenäiskoulu ja lukio",
+    "url": "https://vesanto.inschool.fi"
+  },
+  {
+    "name": "Vesilahden koulutoimisto",
+    "url": "https://vesilahti.inschool.fi"
+  },
+  {
+    "name": "Vetelin koulutoimisto",
+    "url": "https://veteli.inschool.fi"
+  },
+  {
+    "name": "Vieremän koulutoimisto",
+    "url": "https://vierema.inschool.fi"
+  },
+  {
+    "name": "Vihdin koulutoimisto",
+    "url": "https://vihti.inschool.fi"
+  },
+  {
+    "name": "Viitasaaren koulutoimisto",
+    "url": "https://viitasaari.inschool.fi"
+  },
+  {
+    "name": "Vimpelin lukio",
+    "url": "https://vimpeli.inschool.fi"
+  },
+  {
+    "name": "Virolahden koulutoimisto",
+    "url": "https://virolahti.inschool.fi"
+  },
+  {
+    "name": "Virtain koulutoimisto",
+    "url": "https://virrat.inschool.fi"
+  },
+  {
+    "name": "Vuolle-opisto, Oulu",
+    "url": "https://vuolleopisto.inschool.fi"
+  },
+  {
+    "name": "Västra Nylands folkhögskola, Raseborg",
+    "url": "https://vnf.inschool.fi"
+  },
+  {
+    "name": "Ylitornion koulutoimisto",
+    "url": "https://ylitornio.inschool.fi"
+  },
+  {
+    "name": "Ylitornion yhteiskoulun lukio",
+    "url": "https://yykl.inschool.fi"
+  },
+  {
+    "name": "Ylivieskan kaupungin kouluosasto",
+    "url": "https://ylivieska.inschool.fi"
+  },
+  {
+    "name": "Ylä-Savon ammattiopisto",
+    "url": "https://ysao.inschool.fi"
+  },
+  {
+    "name": "Ylöjärven koulutoimisto",
+    "url": "https://ylojarvi.inschool.fi"
+  },
+  {
+    "name": "Ypäjän Hevosopisto",
+    "url": "https://hevosopisto.inschool.fi"
+  },
+  {
+    "name": "Ypäjän koulutoimisto",
+    "url": "https://ypaja.inschool.fi"
+  },
+  {
+    "name": "Yrkesakademin i Österbotten",
+    "url": "https://yrkesakademin.inschool.fi"
+  },
+  {
+    "name": "Ähtärin koulutoimisto",
+    "url": "https://ahtari.inschool.fi"
+  },
+  {
+    "name": "Äänekosken opetustoimisto",
+    "url": "https://aanekoski.inschool.fi"
+  }
+]
