@@ -37,6 +37,7 @@ body {
   padding: 22px 16px 14px;
   background: #f4f6f8;
   border-right: 1px solid #dfe4ea;
+  overflow-y: auto;
 }
 
 .brand {
@@ -142,6 +143,124 @@ button {
   background: #e3e8ed;
 }
 
+.cache-actions {
+  display: flex;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.cache-actions[hidden] {
+  display: none;
+}
+
+.cache-actions button {
+  flex: 1;
+  min-width: 0;
+  padding: 7px;
+  border: 0;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.notification-settings {
+  margin-top: 12px;
+  padding: 9px;
+  border: 1px solid #cbd3dd;
+  border-radius: 6px;
+  color: #344253;
+  font-size: 12px;
+}
+
+.notification-settings[hidden] {
+  display: none;
+}
+
+.notification-settings summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.setting-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 9px;
+  line-height: 1.35;
+}
+
+.setting-toggle input {
+  flex: 0 0 auto;
+  margin: 2px 0 0;
+}
+
+.account-notification-settings {
+  display: grid;
+  gap: 3px;
+  margin: 8px 0 0 21px;
+}
+
+.account-notification-settings > strong {
+  color: #728092;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.account-notification-toggle {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+.quiet-hours-controls {
+  display: flex;
+  gap: 8px;
+  margin: 7px 0 0 21px;
+}
+
+.quiet-hours-controls label {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  color: #728092;
+  font-size: 11px;
+}
+
+.quiet-hours-controls input {
+  width: 100%;
+  min-width: 0;
+  padding: 4px;
+  border: 1px solid #cbd3dd;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.notifications-paused-note {
+  margin: 8px 0 0;
+  color: #713e00;
+  line-height: 1.4;
+}
+
+.notifications-paused-note[hidden] {
+  display: none;
+}
+
+.update-controls {
+  margin-top: 12px;
+}
+
+.update-status {
+  margin: 7px 0 0;
+  color: #556373;
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.update-status[hidden] {
+  display: none;
+}
+
 .account-row:hover .remove-button {
   color: #9c2c32;
 }
@@ -194,6 +313,52 @@ button {
 }
 
 .selected-school-url[hidden] {
+  display: none;
+}
+
+.debug-capture {
+  margin: 14px 0;
+  padding: 10px;
+  border: 1px solid #cbd3dd;
+  border-radius: 6px;
+  color: #344253;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.debug-capture[hidden] {
+  display: none;
+}
+
+.debug-capture-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 7px;
+  font-size: 12px;
+}
+
+.debug-capture-toggle input {
+  margin: 2px 0 0;
+}
+
+.debug-capture p {
+  margin: 7px 0 0;
+}
+
+.debug-capture-folder code {
+  overflow-wrap: anywhere;
+}
+
+#debug-capture-observations {
+  max-height: 120px;
+  margin: 4px 0 0;
+  padding-left: 18px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+#debug-capture-observations:empty {
   display: none;
 }
 
@@ -260,6 +425,11 @@ button {
   color: #728092;
   font-size: 11px;
   line-height: 1.45;
+}
+
+.app-version {
+  display: block;
+  margin-top: 3px;
 }
 
 .modal-backdrop {

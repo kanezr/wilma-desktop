@@ -15,6 +15,50 @@
         </header>
         <nav id="account-list" aria-label="Wilma accounts"></nav>
         <button id="open-add" class="add-button" type="button">+ Add account</button>
+        <div id="message-cache-actions" class="cache-actions" hidden>
+          <button id="clear-cached-messages" class="secondary-button" type="button">
+            Delete cached messages
+          </button>
+          <button id="confirm-clear-cached-messages" class="confirm-remove" type="button" hidden>
+            Confirm
+          </button>
+          <button id="cancel-clear-cached-messages" class="cancel-remove" type="button" hidden>
+            Cancel
+          </button>
+        </div>
+        <details id="notification-settings" class="notification-settings" open>
+          <summary id="notification-settings-title">Notifications and tray</summary>
+          <label class="setting-toggle" for="minimize-to-tray">
+            <input id="minimize-to-tray" type="checkbox" />
+            <span id="minimize-to-tray-label">Minimize to tray on close</span>
+          </label>
+          <label class="setting-toggle" for="messages-notifications-enabled">
+            <input id="messages-notifications-enabled" type="checkbox" />
+            <span id="messages-notifications-label">Message notifications</span>
+          </label>
+          <div id="account-notification-settings" class="account-notification-settings"></div>
+          <label class="setting-toggle" for="quiet-hours-enabled">
+            <input id="quiet-hours-enabled" type="checkbox" />
+            <span id="quiet-hours-enabled-label">Quiet hours</span>
+          </label>
+          <div id="quiet-hours-controls" class="quiet-hours-controls">
+            <label for="quiet-hours-start">
+              <span id="quiet-hours-start-label">From</span>
+              <input id="quiet-hours-start" type="time" />
+            </label>
+            <label for="quiet-hours-end">
+              <span id="quiet-hours-end-label">Until</span>
+              <input id="quiet-hours-end" type="time" />
+            </label>
+          </div>
+          <p id="notifications-paused-note" class="notifications-paused-note" hidden></p>
+        </details>
+        <section class="update-controls">
+          <button id="check-updates" class="add-button" type="button" hidden>
+            Check for updates
+          </button>
+          <p id="update-status" class="update-status" role="status" aria-live="polite" hidden></p>
+        </section>
         <form id="account-form" hidden novalidate>
           <label for="school-search">Find your school</label>
           <input
@@ -35,6 +79,20 @@
             <button id="cancel-add" class="secondary-button" type="button">Cancel</button>
           </div>
         </form>
+        <section id="debug-capture" class="debug-capture" hidden>
+          <strong id="debug-capture-title">Developer capture</strong>
+          <label class="debug-capture-toggle" for="debug-capture-enabled">
+            <input id="debug-capture-enabled" type="checkbox" />
+            <span id="debug-capture-label">Capture Wilma list JSON responses</span>
+          </label>
+          <p id="debug-capture-warning"></p>
+          <p id="debug-capture-observations-label">Observed requests</p>
+          <ul id="debug-capture-observations"></ul>
+          <p class="debug-capture-folder">
+            <span id="debug-capture-folder-label">Capture folder</span>:
+            <code id="debug-capture-directory"></code>
+          </p>
+        </section>
         <p id="status" class="status" role="status" aria-live="polite"></p>
         <p id="network-status" class="network-status" role="status" aria-live="polite" hidden></p>
         <label id="language-label" class="language-control" for="language">
@@ -44,7 +102,10 @@
             <option value="fi">Suomi</option>
           </select>
         </label>
-        <footer id="footer-notice">Unofficial client. Follow your school's rules.</footer>
+        <footer>
+          <span id="footer-notice">Unofficial client. Follow your school's rules.</span>
+          <span id="app-version" class="app-version"></span>
+        </footer>
       </aside>
       <main class="content">
         <div id="empty-state" class="empty-state">

@@ -1,8 +1,24 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "shell-capability",
-  "description": "Allow the local shell webview to listen for account shortcut updates.",
+  "description": "Allow the local shell webview to use shell commands and listen for local updates.",
   "windows": ["main"],
   "webviews": ["shell"],
-  "permissions": ["core:event:allow-listen"]
+  "permissions": [
+    "core:event:allow-listen",
+    "allow-get-accounts",
+    "allow-get-notification-settings",
+    "allow-set-notification-settings",
+    "allow-add-account",
+    "allow-select-account",
+    "allow-remove-account",
+    "allow-set-language",
+    "allow-acknowledge-notice",
+    "allow-get-debug-capture-settings",
+    "allow-set-debug-capture-enabled",
+    "allow-clear-cached-messages",
+    "allow-set-message-polling-online",
+    "allow-check-for-updates",
+    "allow-install-update"
+  ]
 }

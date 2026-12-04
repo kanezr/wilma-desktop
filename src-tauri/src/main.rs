@@ -1,8 +1,13 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 use std::error::Error;
 
 mod accounts;
 mod browser;
 mod injection;
+mod message_cache;
+mod message_polling;
+mod updater;
 
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem, Submenu},
@@ -14,13 +19,28 @@ fn main() -> Result<(), Box<dyn Error>> {
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![
             accounts::get_accounts,
+            accounts::get_notification_settings,
+            accounts::set_notification_settings,
             accounts::add_account,
             accounts::select_account,
             accounts::remove_account,
             accounts::set_language,
-            accounts::acknowledge_notice
+            accounts::acknowledge_notice,
+            accounts::get_debug_capture_settings,
+            accounts::set_debug_capture_enabled,
+            accounts::get_debug_capture_enabled,
+            accounts::report_debug_capture_observation,
+            accounts::capture_index_json,
+            accounts::cache_wilma_message_list,
+            accounts::report_messages_view_state,
+            accounts::report_message_poll_result,
+            accounts::set_message_polling_online,
+            accounts::clear_cached_messages,
+            updater::check_for_updates,
+            updater::install_update
         ])
         .setup(|app| accounts::setup(app).map_err(|error| Box::new(error) as Box<dyn Error>))
         .run(tauri::generate_context!())?;
