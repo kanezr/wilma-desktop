@@ -9,6 +9,11 @@ The app is not affiliated with or endorsed by Visma.
 Use Wilma according to your school's rules. The first-run notice must be
 acknowledged before using the shell.
 
+## Download
+
+The first public release, v0.1.0, is available. Download the latest Windows x64
+NSIS installer from [GitHub Releases](https://github.com/kanezr/wilma-desktop/releases/latest).
+
 ## Privacy and account data
 
 - The app does not collect, store, or log passwords or telemetry.
@@ -143,6 +148,11 @@ cargo test --manifest-path src-tauri/Cargo.toml
 The shell's offline notice reflects the operating system's network status. It
 does not check whether a particular Wilma server is responding.
 
+## License and security
+
+The project is licensed under [MPL-2.0](./LICENSE). For private vulnerability
+reports, see [SECURITY.md](./SECURITY.md).
+
 # Wilma Desktop (suomeksi)
 
 Wilma Desktop on epävirallinen Windows-työpöytäsovellus, joka näyttää koulun
@@ -152,6 +162,11 @@ Visman hyväksymä tai tukema.
 
 Käytä Wilmaa koulusi sääntöjen mukaisesti. Ensimmäisen käynnistyksen ilmoitus
 on hyväksyttävä ennen sovelluksen käyttöä.
+
+## Lataus
+
+Ensimmäinen julkinen julkaisu v0.1.0 on saatavilla. Lataa uusin Windows x64
+NSIS-asennuspaketti [GitHub Releases](https://github.com/kanezr/wilma-desktop/releases/latest) -sivulta.
 
 ## Tietosuoja ja tilitiedot
 
@@ -289,3 +304,8 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 Kuoren offline-ilmoitus kertoo käyttöjärjestelmän verkkotilasta. Se ei tarkista,
 vastaako jokin tietty Wilma-palvelin.
+
+## Lisenssi ja tietoturva
+
+Projektin lisenssi on [MPL-2.0](./LICENSE). Katso haavoittuvuuksien yksityistä
+ilmoittamista koskevat ohjeet tiedostosta [SECURITY.md](./SECURITY.md).
