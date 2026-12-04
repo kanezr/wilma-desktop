@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Wilma Desktop</title>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <header class="brand">
+          <strong>Wilma Desktop</strong>
+          <span>Accounts</span>
+        </header>
+        <nav id="account-list" aria-label="Wilma accounts"></nav>
+        <button id="open-add" class="add-button" type="button">+ Add account</button>
+        <form id="account-form" hidden>
+          <label for="account-label">Account label</label>
+          <input id="account-label" name="label" required maxlength="60" autocomplete="off" />
+          <label for="account-url">School Wilma URL</label>
+          <input
+            id="account-url"
+            name="url"
+            type="url"
+            placeholder="https://school.inschool.fi"
+            required
+            autocomplete="url"
+          />
+          <div class="form-actions">
+            <button type="submit">Add</button>
+            <button id="cancel-add" class="secondary-button" type="button">Cancel</button>
+          </div>
+        </form>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+        <footer>Unofficial client. Follow your school's rules.</footer>
+      </aside>
+      <main class="content">
+        <div id="empty-state" class="empty-state">
+          <h1>Welcome to Wilma Desktop</h1>
+          <p>Add a school account to open its Wilma sign-in page.</p>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

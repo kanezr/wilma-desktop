@@ -1,0 +1,244 @@
+:root {
+  font-family: "Segoe UI", sans-serif;
+  color: #202b38;
+  background: #f4f6f8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background: #f4f6f8;
+}
+
+.shell {
+  width: 100%;
+  height: 100%;
+}
+
+.sidebar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  width: 22.5vw;
+  padding: 22px 16px 14px;
+  background: #f4f6f8;
+  border-right: 1px solid #dfe4ea;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 22px 4px;
+}
+
+.brand strong {
+  font-size: 17px;
+  letter-spacing: 0.01em;
+}
+
+.brand span {
+  color: #728092;
+  font-size: 12px;
+}
+
+#account-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: auto;
+}
+
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 7px;
+}
+
+.account-row.active {
+  background: #e2eaf3;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.account-select,
+.remove-button,
+.add-button,
+.form-actions button {
+  border: 0;
+  border-radius: 6px;
+}
+
+.account-select {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+  padding: 8px 9px;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+}
+
+.account-label,
+.account-school {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-school {
+  color: #728092;
+  font-size: 11px;
+}
+
+.remove-button {
+  width: 30px;
+  height: 30px;
+  color: #6c7784;
+  background: transparent;
+  font-size: 20px;
+}
+
+.confirm-remove,
+.cancel-remove {
+  flex: 0 0 auto;
+  padding: 7px;
+  border: 0;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.confirm-remove {
+  color: #fff;
+  background: #9c2c32;
+}
+
+.cancel-remove {
+  color: #344253;
+  background: #e3e8ed;
+}
+
+.account-row:hover .remove-button {
+  color: #9c2c32;
+}
+
+.add-button {
+  margin-top: 12px;
+  padding: 10px;
+  color: #fff;
+  background: #255f91;
+  text-align: left;
+}
+
+.add-button:hover,
+.form-actions button[type="submit"]:hover {
+  background: #194b77;
+}
+
+#account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+#account-form[hidden],
+.add-button[hidden] {
+  display: none;
+}
+
+#account-form input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #cbd3dd;
+  border-radius: 5px;
+  background: #fff;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.form-actions button {
+  flex: 1;
+  padding: 8px;
+}
+
+.form-actions button[type="submit"] {
+  color: #fff;
+  background: #255f91;
+}
+
+.secondary-button {
+  color: #344253;
+  background: #e3e8ed;
+}
+
+.status {
+  min-height: 36px;
+  margin: 12px 0;
+  color: #9c2c32;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.sidebar footer {
+  margin-top: auto;
+  color: #728092;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.content {
+  position: absolute;
+  inset: 0 0 0 22.5vw;
+  display: grid;
+  place-items: center;
+  color: #556373;
+  text-align: center;
+}
+
+.empty-state {
+  max-width: 380px;
+  padding: 24px;
+}
+
+.empty-state[hidden] {
+  display: none;
+}
+
+.empty-state h1 {
+  color: #263545;
+  font-size: 22px;
+}
+
+.empty-state p {
+  line-height: 1.5;
+}
