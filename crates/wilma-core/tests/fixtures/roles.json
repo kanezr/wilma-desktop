@@ -1,0 +1,32 @@
+{
+  "statusCode": 200,
+  "payload": [
+    {
+      "name": "Parent Example",
+      "type": "passwd",
+      "primusId": 1,
+      "slug": "",
+      "schools": []
+    },
+    {
+      "name": "Student Example",
+      "type": "guardian",
+      "primusId": 345,
+      "slug": "/!12345",
+      "schools": [
+        {
+          "id": 58,
+          "caption": "Example School",
+          "features": ["school_common"]
+        }
+      ],
+      "formKey": "[REDACTED]"
+    },
+    {
+      "name": "Teacher Example",
+      "type": "teacher",
+      "primusId": 9,
+      "slug": "/!09999"
+    }
+  ]
+}

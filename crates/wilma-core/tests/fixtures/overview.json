@@ -1,0 +1,94 @@
+{
+  "Role": "student",
+  "UnknownFutureField": true,
+  "Exams": [
+    {
+      "Id": 11,
+      "ExamId": 501,
+      "Course": "m m1",
+      "CourseId": 110,
+      "CourseTitle": "Mathematics",
+      "Grade": "A",
+      "ExamSeen": "2026-10-23",
+      "Date": "24.9.2026",
+      "Info": "Unit 1  \r\nReview tables\r\n",
+      "Teachers": [
+        {"TeacherId": 1, "TeacherName": "Teacher One", "TeacherCode": "t1"}
+      ]
+    },
+    {
+      "Id": 12,
+      "ExamId": 502,
+      "Course": "s s1",
+      "CourseId": 120,
+      "CourseTitle": "Swedish",
+      "Date": "12.11.2026",
+      "Teachers": [
+        {"TeacherId": 1, "TeacherName": "Teacher One", "TeacherCode": "t1"},
+        {"TeacherId": 2, "TeacherName": "", "TeacherCode": "t2"}
+      ]
+    },
+    {"Id": 12, "ExamId": null, "Date": "1.1.2026"}
+  ],
+  "Groups": [
+    {
+      "Id": 11,
+      "CourseId": 110,
+      "CourseName": "Mathematics",
+      "CourseCode": "m1",
+      "Caption": "m m1",
+      "StartDate": "2026-08-11",
+      "EndDate": "2027-02-19",
+      "Committed": false,
+      "Teachers": [
+        {"TeacherId": 1, "TeacherName": "Teacher One", "TeacherCode": "t1"}
+      ],
+      "Homework": [
+        {"RowNumber": 2, "Date": "2026-10-20", "Homework": "Page 12\r\nReview  \r\n"},
+        {"RowNumber": 4, "Date": "2026-10-26", "Homework": "Page 20"},
+        {"RowNumber": 3, "Date": "2026-10-22", "Homework": "  "},
+        {"RowNumber": 5, "Date": "not a date", "Homework": "Invalid entry"}
+      ],
+      "Exams": [
+        {
+          "Id": 501,
+          "Date": "2026-09-24",
+          "Name": "",
+          "Info": "Unit 1",
+          "Grade": "A",
+          "VerbalGrade": "Excellent"
+        },
+        {
+          "Id": 503,
+          "Date": "2026-12-01",
+          "Name": "Final exam",
+          "Info": "",
+          "Grade": "",
+          "VerbalGrade": ""
+        },
+        {"Id": 504, "Date": "bad date"}
+      ]
+    },
+    {
+      "Id": 12,
+      "CourseId": 120,
+      "CourseName": "Swedish",
+      "CourseCode": "s1",
+      "Caption": "s s1",
+      "StartDate": "2026-08-11",
+      "EndDate": "2027-02-19",
+      "Committed": true,
+      "Teachers": [
+        {"TeacherId": 1, "TeacherName": "Teacher One", "TeacherCode": "t1"},
+        {"TeacherId": 2, "TeacherName": "", "TeacherCode": "t2"}
+      ],
+      "Homework": [
+        {"RowNumber": 1, "Date": "2026-10-26", "Homework": "Read chapter 8"}
+      ],
+      "Exams": [
+        {"Id": 502, "Date": "2026-11-12", "Name": "", "Info": "Word classes"}
+      ]
+    },
+    null
+  ]
+}

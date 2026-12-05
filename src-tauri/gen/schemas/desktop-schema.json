@@ -357,16 +357,10 @@
           "markdownDescription": "Enables the add_account command without any pre-configured scope."
         },
         {
-          "description": "Enables the cache_wilma_message_list command without any pre-configured scope.",
+          "description": "Enables the authenticate_native_account command without any pre-configured scope.",
           "type": "string",
-          "const": "allow-cache-wilma-message-list",
-          "markdownDescription": "Enables the cache_wilma_message_list command without any pre-configured scope."
-        },
-        {
-          "description": "Enables the capture_index_json command without any pre-configured scope.",
-          "type": "string",
-          "const": "allow-capture-index-json",
-          "markdownDescription": "Enables the capture_index_json command without any pre-configured scope."
+          "const": "allow-authenticate-native-account",
+          "markdownDescription": "Enables the authenticate_native_account command without any pre-configured scope."
         },
         {
           "description": "Enables the check_for_updates command without any pre-configured scope.",
@@ -381,22 +375,64 @@
           "markdownDescription": "Enables the clear_cached_messages command without any pre-configured scope."
         },
         {
+          "description": "Enables the export_appearance command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-export-appearance",
+          "markdownDescription": "Enables the export_appearance command without any pre-configured scope."
+        },
+        {
           "description": "Enables the get_accounts command without any pre-configured scope.",
           "type": "string",
           "const": "allow-get-accounts",
           "markdownDescription": "Enables the get_accounts command without any pre-configured scope."
         },
         {
-          "description": "Enables the get_debug_capture_enabled command without any pre-configured scope.",
+          "description": "Enables the get_appearance command without any pre-configured scope.",
           "type": "string",
-          "const": "allow-get-debug-capture-enabled",
-          "markdownDescription": "Enables the get_debug_capture_enabled command without any pre-configured scope."
+          "const": "allow-get-appearance",
+          "markdownDescription": "Enables the get_appearance command without any pre-configured scope."
         },
         {
-          "description": "Enables the get_debug_capture_settings command without any pre-configured scope.",
+          "description": "Enables the get_native_attendance command without any pre-configured scope.",
           "type": "string",
-          "const": "allow-get-debug-capture-settings",
-          "markdownDescription": "Enables the get_debug_capture_settings command without any pre-configured scope."
+          "const": "allow-get-native-attendance",
+          "markdownDescription": "Enables the get_native_attendance command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_native_bulletin command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-native-bulletin",
+          "markdownDescription": "Enables the get_native_bulletin command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_native_bulletins command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-native-bulletins",
+          "markdownDescription": "Enables the get_native_bulletins command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_native_message command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-native-message",
+          "markdownDescription": "Enables the get_native_message command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_native_messages command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-native-messages",
+          "markdownDescription": "Enables the get_native_messages command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_native_overview command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-native-overview",
+          "markdownDescription": "Enables the get_native_overview command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_native_schedule command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-native-schedule",
+          "markdownDescription": "Enables the get_native_schedule command without any pre-configured scope."
         },
         {
           "description": "Enables the get_notification_settings command without any pre-configured scope.",
@@ -405,10 +441,28 @@
           "markdownDescription": "Enables the get_notification_settings command without any pre-configured scope."
         },
         {
+          "description": "Enables the import_appearance command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-import-appearance",
+          "markdownDescription": "Enables the import_appearance command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the import_background_image command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-import-background-image",
+          "markdownDescription": "Enables the import_background_image command without any pre-configured scope."
+        },
+        {
           "description": "Enables the install_update command without any pre-configured scope.",
           "type": "string",
           "const": "allow-install-update",
           "markdownDescription": "Enables the install_update command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the login_native_account command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-login-native-account",
+          "markdownDescription": "Enables the login_native_account command without any pre-configured scope."
         },
         {
           "description": "Enables the remove_account command without any pre-configured scope.",
@@ -417,22 +471,10 @@
           "markdownDescription": "Enables the remove_account command without any pre-configured scope."
         },
         {
-          "description": "Enables the report_debug_capture_observation command without any pre-configured scope.",
+          "description": "Enables the remove_background_image command without any pre-configured scope.",
           "type": "string",
-          "const": "allow-report-debug-capture-observation",
-          "markdownDescription": "Enables the report_debug_capture_observation command without any pre-configured scope."
-        },
-        {
-          "description": "Enables the report_message_poll_result command without any pre-configured scope.",
-          "type": "string",
-          "const": "allow-report-message-poll-result",
-          "markdownDescription": "Enables the report_message_poll_result command without any pre-configured scope."
-        },
-        {
-          "description": "Enables the report_messages_view_state command without any pre-configured scope.",
-          "type": "string",
-          "const": "allow-report-messages-view-state",
-          "markdownDescription": "Enables the report_messages_view_state command without any pre-configured scope."
+          "const": "allow-remove-background-image",
+          "markdownDescription": "Enables the remove_background_image command without any pre-configured scope."
         },
         {
           "description": "Enables the select_account command without any pre-configured scope.",
@@ -441,10 +483,16 @@
           "markdownDescription": "Enables the select_account command without any pre-configured scope."
         },
         {
-          "description": "Enables the set_debug_capture_enabled command without any pre-configured scope.",
+          "description": "Enables the set_appearance command without any pre-configured scope.",
           "type": "string",
-          "const": "allow-set-debug-capture-enabled",
-          "markdownDescription": "Enables the set_debug_capture_enabled command without any pre-configured scope."
+          "const": "allow-set-appearance",
+          "markdownDescription": "Enables the set_appearance command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_appearance_library command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-appearance-library",
+          "markdownDescription": "Enables the set_appearance_library command without any pre-configured scope."
         },
         {
           "description": "Enables the set_language command without any pre-configured scope.",
@@ -457,6 +505,12 @@
           "type": "string",
           "const": "allow-set-message-polling-online",
           "markdownDescription": "Enables the set_message_polling_online command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_native_role command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-native-role",
+          "markdownDescription": "Enables the set_native_role command without any pre-configured scope."
         },
         {
           "description": "Enables the set_notification_settings command without any pre-configured scope.",
@@ -477,16 +531,10 @@
           "markdownDescription": "Denies the add_account command without any pre-configured scope."
         },
         {
-          "description": "Denies the cache_wilma_message_list command without any pre-configured scope.",
+          "description": "Denies the authenticate_native_account command without any pre-configured scope.",
           "type": "string",
-          "const": "deny-cache-wilma-message-list",
-          "markdownDescription": "Denies the cache_wilma_message_list command without any pre-configured scope."
-        },
-        {
-          "description": "Denies the capture_index_json command without any pre-configured scope.",
-          "type": "string",
-          "const": "deny-capture-index-json",
-          "markdownDescription": "Denies the capture_index_json command without any pre-configured scope."
+          "const": "deny-authenticate-native-account",
+          "markdownDescription": "Denies the authenticate_native_account command without any pre-configured scope."
         },
         {
           "description": "Denies the check_for_updates command without any pre-configured scope.",
@@ -501,22 +549,64 @@
           "markdownDescription": "Denies the clear_cached_messages command without any pre-configured scope."
         },
         {
+          "description": "Denies the export_appearance command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-export-appearance",
+          "markdownDescription": "Denies the export_appearance command without any pre-configured scope."
+        },
+        {
           "description": "Denies the get_accounts command without any pre-configured scope.",
           "type": "string",
           "const": "deny-get-accounts",
           "markdownDescription": "Denies the get_accounts command without any pre-configured scope."
         },
         {
-          "description": "Denies the get_debug_capture_enabled command without any pre-configured scope.",
+          "description": "Denies the get_appearance command without any pre-configured scope.",
           "type": "string",
-          "const": "deny-get-debug-capture-enabled",
-          "markdownDescription": "Denies the get_debug_capture_enabled command without any pre-configured scope."
+          "const": "deny-get-appearance",
+          "markdownDescription": "Denies the get_appearance command without any pre-configured scope."
         },
         {
-          "description": "Denies the get_debug_capture_settings command without any pre-configured scope.",
+          "description": "Denies the get_native_attendance command without any pre-configured scope.",
           "type": "string",
-          "const": "deny-get-debug-capture-settings",
-          "markdownDescription": "Denies the get_debug_capture_settings command without any pre-configured scope."
+          "const": "deny-get-native-attendance",
+          "markdownDescription": "Denies the get_native_attendance command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_native_bulletin command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-native-bulletin",
+          "markdownDescription": "Denies the get_native_bulletin command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_native_bulletins command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-native-bulletins",
+          "markdownDescription": "Denies the get_native_bulletins command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_native_message command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-native-message",
+          "markdownDescription": "Denies the get_native_message command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_native_messages command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-native-messages",
+          "markdownDescription": "Denies the get_native_messages command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_native_overview command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-native-overview",
+          "markdownDescription": "Denies the get_native_overview command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_native_schedule command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-native-schedule",
+          "markdownDescription": "Denies the get_native_schedule command without any pre-configured scope."
         },
         {
           "description": "Denies the get_notification_settings command without any pre-configured scope.",
@@ -525,10 +615,28 @@
           "markdownDescription": "Denies the get_notification_settings command without any pre-configured scope."
         },
         {
+          "description": "Denies the import_appearance command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-import-appearance",
+          "markdownDescription": "Denies the import_appearance command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the import_background_image command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-import-background-image",
+          "markdownDescription": "Denies the import_background_image command without any pre-configured scope."
+        },
+        {
           "description": "Denies the install_update command without any pre-configured scope.",
           "type": "string",
           "const": "deny-install-update",
           "markdownDescription": "Denies the install_update command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the login_native_account command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-login-native-account",
+          "markdownDescription": "Denies the login_native_account command without any pre-configured scope."
         },
         {
           "description": "Denies the remove_account command without any pre-configured scope.",
@@ -537,22 +645,10 @@
           "markdownDescription": "Denies the remove_account command without any pre-configured scope."
         },
         {
-          "description": "Denies the report_debug_capture_observation command without any pre-configured scope.",
+          "description": "Denies the remove_background_image command without any pre-configured scope.",
           "type": "string",
-          "const": "deny-report-debug-capture-observation",
-          "markdownDescription": "Denies the report_debug_capture_observation command without any pre-configured scope."
-        },
-        {
-          "description": "Denies the report_message_poll_result command without any pre-configured scope.",
-          "type": "string",
-          "const": "deny-report-message-poll-result",
-          "markdownDescription": "Denies the report_message_poll_result command without any pre-configured scope."
-        },
-        {
-          "description": "Denies the report_messages_view_state command without any pre-configured scope.",
-          "type": "string",
-          "const": "deny-report-messages-view-state",
-          "markdownDescription": "Denies the report_messages_view_state command without any pre-configured scope."
+          "const": "deny-remove-background-image",
+          "markdownDescription": "Denies the remove_background_image command without any pre-configured scope."
         },
         {
           "description": "Denies the select_account command without any pre-configured scope.",
@@ -561,10 +657,16 @@
           "markdownDescription": "Denies the select_account command without any pre-configured scope."
         },
         {
-          "description": "Denies the set_debug_capture_enabled command without any pre-configured scope.",
+          "description": "Denies the set_appearance command without any pre-configured scope.",
           "type": "string",
-          "const": "deny-set-debug-capture-enabled",
-          "markdownDescription": "Denies the set_debug_capture_enabled command without any pre-configured scope."
+          "const": "deny-set-appearance",
+          "markdownDescription": "Denies the set_appearance command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_appearance_library command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-appearance-library",
+          "markdownDescription": "Denies the set_appearance_library command without any pre-configured scope."
         },
         {
           "description": "Denies the set_language command without any pre-configured scope.",
@@ -577,6 +679,12 @@
           "type": "string",
           "const": "deny-set-message-polling-online",
           "markdownDescription": "Denies the set_message_polling_online command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_native_role command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-native-role",
+          "markdownDescription": "Denies the set_native_role command without any pre-configured scope."
         },
         {
           "description": "Denies the set_notification_settings command without any pre-configured scope.",

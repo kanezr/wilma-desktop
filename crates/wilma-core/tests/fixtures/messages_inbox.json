@@ -1,0 +1,26 @@
+{
+  "Messages": [
+    {
+      "Id": 1,
+      "Subject": "Fixture subject",
+      "TimeStamp": "2025-04-16 13:31",
+      "Folder": "Inbox",
+      "SenderId": 123,
+      "SenderType": 1,
+      "Sender": "Teacher Example",
+      "Status": 1,
+      "Replies": 1,
+      "UnknownFutureField": true
+    },
+    {
+      "Id": 2,
+      "Subject": "Read fixture",
+      "TimeStamp": "2025-04-15 10:20",
+      "Folder": "Inbox",
+      "Sender": "School Example"
+    },
+    {
+      "Subject": "Invalid item without an ID"
+    }
+  ]
+}

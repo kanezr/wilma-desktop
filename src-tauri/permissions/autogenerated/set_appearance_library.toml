@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-appearance-library"
+description = "Enables the set_appearance_library command without any pre-configured scope."
+commands.allow = ["set_appearance_library"]
+
+[[permission]]
+identifier = "deny-set-appearance-library"
+description = "Denies the set_appearance_library command without any pre-configured scope."
+commands.deny = ["set_appearance_library"]

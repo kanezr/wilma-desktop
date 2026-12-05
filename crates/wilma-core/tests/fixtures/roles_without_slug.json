@@ -1,0 +1,19 @@
+{
+  "statusCode": 200,
+  "payload": [
+    {
+      "name": "Example student",
+      "type": "student",
+      "primusId": 12345,
+      "formKey": "[REDACTED]",
+      "slug": "",
+      "schools": [
+        {
+          "id": 1,
+          "caption": "Example school",
+          "features": ["school_common"]
+        }
+      ]
+    }
+  ]
+}

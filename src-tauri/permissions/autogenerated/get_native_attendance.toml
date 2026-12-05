@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-native-attendance"
+description = "Enables the get_native_attendance command without any pre-configured scope."
+commands.allow = ["get_native_attendance"]
+
+[[permission]]
+identifier = "deny-get-native-attendance"
+description = "Denies the get_native_attendance command without any pre-configured scope."
+commands.deny = ["get_native_attendance"]

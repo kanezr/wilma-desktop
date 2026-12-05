@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-import-appearance"
+description = "Enables the import_appearance command without any pre-configured scope."
+commands.allow = ["import_appearance"]
+
+[[permission]]
+identifier = "deny-import-appearance"
+description = "Denies the import_appearance command without any pre-configured scope."
+commands.deny = ["import_appearance"]

@@ -1,0 +1,25 @@
+{
+  "Schedule": [
+    {
+      "Day": 3,
+      "Start": "09:15",
+      "End": "10:00",
+      "Groups": [
+        {
+          "Id": 8,
+          "ShortCaption": "sv",
+          "Caption": "Swedish",
+          "Teachers": [{"Id": 1, "LongCaption": "Teacher One"}],
+          "Rooms": [{"Id": 3, "Caption": "419"}]
+        }
+      ]
+    }
+  ],
+  "Terms": [
+    {
+      "Name": "Term 1",
+      "StartDate": "2026-08-11",
+      "EndDate": "2027-02-19"
+    }
+  ]
+}

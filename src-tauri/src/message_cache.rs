@@ -4,13 +4,15 @@ use std::{
     time::Duration,
 };
 
-use rusqlite::{params, Connection, TransactionBehavior};
+use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use serde_json::{Map, Value};
 use thiserror::Error;
 use uuid::Uuid;
+use wilma_core::PrintableMessage;
 
-const SCHEMA_VERSION: i64 = 3;
+const SCHEMA_VERSION: i64 = 4;
 const MAX_MESSAGE_LIST_BYTES: usize = 2 * 1024 * 1024;
+const MAX_CACHED_MESSAGE_BYTES: usize = 5 * 1024 * 1024;
 
 #[derive(Debug, Error)]
 pub enum MessageCacheError {
@@ -30,6 +32,8 @@ pub enum MessageCacheError {
     InvalidRowCount,
     #[error("The cached new-message badge count is invalid.")]
     InvalidBadgeCount,
+    #[error("The printable message exceeded the local cache size limit.")]
+    CachedMessageTooLarge,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -174,6 +178,89 @@ pub fn clear_new_since_view_count(
     Ok(count)
 }
 
+pub fn read_cached_message(
+    cache_dir: &Path,
+    account_id: Uuid,
+    message_id: u64,
+) -> Result<Option<PrintableMessage>, MessageCacheError> {
+    let path = account_database_path(cache_dir, account_id);
+    if !path.exists() {
+        return Ok(None);
+    }
+
+    let mut connection = Connection::open(path)?;
+    connection.busy_timeout(Duration::from_secs(2))?;
+    migrate(&mut connection)?;
+    let content = connection
+        .query_row(
+            "SELECT content FROM message_bodies WHERE message_id = ?1",
+            [message_id.to_string()],
+            |row| row.get::<_, String>(0),
+        )
+        .optional()?;
+    content
+        .map(|value| serde_json::from_str(&value).map_err(MessageCacheError::from))
+        .transpose()
+}
+
+pub fn store_message(
+    cache_dir: &Path,
+    account_id: Uuid,
+    message_id: u64,
+    message: &PrintableMessage,
+) -> Result<(), MessageCacheError> {
+    let content = serde_json::to_string(message)?;
+    if content.len() > MAX_CACHED_MESSAGE_BYTES {
+        return Err(MessageCacheError::CachedMessageTooLarge);
+    }
+
+    let mut connection = open_account_database(cache_dir, account_id)?;
+    let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    transaction.execute(
+        "INSERT INTO message_bodies (message_id, content) VALUES (?1, ?2)
+         ON CONFLICT(message_id) DO UPDATE SET content = excluded.content",
+        params![message_id.to_string(), content],
+    )?;
+    transaction.commit()?;
+    Ok(())
+}
+
+pub fn read_cached_message_previews(
+    cache_dir: &Path,
+    account_id: Uuid,
+    message_ids: &[u64],
+) -> Result<std::collections::HashMap<u64, String>, MessageCacheError> {
+    let path = account_database_path(cache_dir, account_id);
+    if !path.exists() || message_ids.is_empty() {
+        return Ok(std::collections::HashMap::new());
+    }
+
+    let mut connection = Connection::open(path)?;
+    connection.busy_timeout(Duration::from_secs(2))?;
+    migrate(&mut connection)?;
+    let mut statement =
+        connection.prepare("SELECT content FROM message_bodies WHERE message_id = ?1")?;
+    let mut previews = std::collections::HashMap::new();
+    for message_id in message_ids {
+        let content = statement
+            .query_row([message_id.to_string()], |row| row.get::<_, String>(0))
+            .optional()?;
+        if let Some(content) = content {
+            let content: PrintableMessage = serde_json::from_str(&content)?;
+            let preview = content
+                .markdown
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ");
+            let preview: String = preview.chars().take(140).collect();
+            if !preview.is_empty() {
+                previews.insert(*message_id, preview);
+            }
+        }
+    }
+    Ok(previews)
+}
+
 pub fn clear_cached_messages(cache_dir: &Path, account_id: Uuid) -> Result<u64, MessageCacheError> {
     let path = account_database_path(cache_dir, account_id);
     if !path.exists() {
@@ -273,6 +360,19 @@ fn migrate(connection: &mut Connection) -> Result<(), MessageCacheError> {
                 transaction.commit()?;
                 version = 3;
             }
+            3 => {
+                let transaction =
+                    connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+                transaction.execute_batch(
+                    "CREATE TABLE message_bodies (
+                       message_id TEXT PRIMARY KEY NOT NULL,
+                       content TEXT NOT NULL
+                     );
+                     PRAGMA user_version = 4;",
+                )?;
+                transaction.commit()?;
+                version = 4;
+            }
             unsupported => {
                 return Err(MessageCacheError::UnsupportedSchemaVersion(unsupported));
             }
@@ -366,12 +466,14 @@ fn optional_text(
 #[cfg(test)]
 mod tests {
     use super::{
-        clear_cached_messages, clear_new_since_view_count, read_new_since_view_count,
-        remove_account_cache, upsert_message_list,
+        clear_cached_messages, clear_new_since_view_count, read_cached_message,
+        read_cached_message_previews, read_new_since_view_count, remove_account_cache,
+        store_message, upsert_message_list,
     };
     use rusqlite::Connection;
     use std::{fs, path::PathBuf};
     use uuid::Uuid;
+    use wilma_core::PrintableMessage;
 
     fn test_directory() -> PathBuf {
         let directory =
@@ -446,7 +548,7 @@ mod tests {
         assert_eq!(summary.stored, 2);
         assert_eq!(summary.skipped, 1);
         assert_eq!(summary.total_cached, 2);
-        assert_eq!(schema_version, 3);
+        assert_eq!(schema_version, 4);
         assert_eq!(summary.new_messages, 0);
         assert_eq!(summary.new_since_view, 0);
         assert!(summary.baseline);
@@ -528,6 +630,46 @@ mod tests {
     }
 
     #[test]
+    fn caches_printable_content_per_account_for_offline_reading_and_previews() {
+        let directory = test_directory();
+        let account_id = Uuid::new_v4();
+        let other_account_id = Uuid::new_v4();
+        let message = PrintableMessage {
+            subject: "Example subject".to_owned(),
+            sender: Some("Teacher".to_owned()),
+            recipients: vec!["Student".to_owned()],
+            sent_at: Some("3.12.2026 17:25".to_owned()),
+            markdown: "A cached message body for offline reading.".to_owned(),
+            replies: Vec::new(),
+        };
+        store_message(&directory, account_id, 42, &message).expect("cache message content");
+
+        assert_eq!(
+            read_cached_message(&directory, account_id, 42).expect("read cached message"),
+            Some(message)
+        );
+        assert_eq!(
+            read_cached_message(&directory, other_account_id, 42)
+                .expect("other account has no message"),
+            None
+        );
+        assert_eq!(
+            read_cached_message_previews(&directory, account_id, &[42, 43])
+                .expect("read cached preview"),
+            [(42, "A cached message body for offline reading.".to_owned())]
+                .into_iter()
+                .collect()
+        );
+
+        clear_cached_messages(&directory, account_id).expect("clear cached messages");
+        assert_eq!(
+            read_cached_message(&directory, account_id, 42).expect("message cache was cleared"),
+            None
+        );
+        fs::remove_dir_all(directory).expect("remove test cache");
+    }
+
+    #[test]
     fn upgrades_existing_cache_without_counting_old_messages_as_new() {
         let directory = test_directory();
         let account_id = Uuid::new_v4();
@@ -562,7 +704,7 @@ mod tests {
         let schema_version = connection
             .pragma_query_value(None, "user_version", |row| row.get::<_, i64>(0))
             .expect("read upgraded schema version");
-        assert_eq!(schema_version, 3);
+        assert_eq!(schema_version, 4);
         drop(connection);
         fs::remove_dir_all(directory).expect("remove test cache");
     }
@@ -601,7 +743,7 @@ mod tests {
         let version = connection
             .pragma_query_value(None, "user_version", |row| row.get::<_, i64>(0))
             .expect("read migrated schema version");
-        assert_eq!(version, 3);
+        assert_eq!(version, 4);
         drop(connection);
         fs::remove_dir_all(directory).expect("remove test cache");
     }
@@ -613,7 +755,7 @@ mod tests {
         let connection = Connection::open(directory.join(format!("{account_id}.sqlite3")))
             .expect("create future-version database");
         connection
-            .pragma_update(None, "user_version", 4)
+            .pragma_update(None, "user_version", 5)
             .expect("set future schema version");
         drop(connection);
 

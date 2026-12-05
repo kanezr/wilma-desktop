@@ -22,43 +22,61 @@ if (packageLock.packages?.[""] === undefined) {
 
 const packageName = packageJson.name;
 const cargoManifestPath = new URL("../src-tauri/Cargo.toml", import.meta.url);
-const cargoLockPath = new URL("../src-tauri/Cargo.lock", import.meta.url);
+const coreManifestPath = new URL("../crates/wilma-core/Cargo.toml", import.meta.url);
+const cargoLockPath = new URL("../Cargo.lock", import.meta.url);
 let cargoManifest = readFileSync(cargoManifestPath, "utf8");
+let coreManifest = readFileSync(coreManifestPath, "utf8");
 let cargoLock = readFileSync(cargoLockPath, "utf8");
-const packageSectionStart = cargoManifest.indexOf("[package]");
 
-if (packageSectionStart === -1) {
-  throw new Error("Cargo.toml is missing its [package] section.");
+function synchronizeCargoPackage(manifest, lock, expectedName) {
+  const packageSectionStart = manifest.indexOf("[package]");
+
+  if (packageSectionStart === -1) {
+    throw new Error(`${expectedName}/Cargo.toml is missing its [package] section.`);
+  }
+
+  const packageBodyStart = packageSectionStart + "[package]".length;
+  const nextSection = /^\[/m.exec(manifest.slice(packageBodyStart));
+  const packageSectionEnd =
+    nextSection === null ? manifest.length : packageBodyStart + nextSection.index;
+  const packageSection = manifest.slice(packageBodyStart, packageSectionEnd);
+  const cargoName = /^name\s*=\s*"([^"]+)"/m.exec(packageSection)?.[1];
+
+  if (cargoName !== expectedName) {
+    throw new Error(`${expectedName}/Cargo.toml declares package name ${JSON.stringify(cargoName)}.`);
+  }
+
+  const cargoManifestVersion = /^version\s*=\s*"[^"]+"/m;
+  if (!cargoManifestVersion.test(packageSection)) {
+    throw new Error(`${expectedName}/Cargo.toml [package] section is missing its version.`);
+  }
+  manifest = `${manifest.slice(0, packageBodyStart)}${packageSection.replace(
+    cargoManifestVersion,
+    `version = "${version}"`,
+  )}${manifest.slice(packageSectionEnd)}`;
+
+  const escapedCargoName = cargoName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const cargoLockVersion = new RegExp(
+    `(\\[\\[package\\]\\]\\r?\\nname = "${escapedCargoName}"\\r?\\nversion = ")[^"]+(")`,
+  );
+  if (!cargoLockVersion.test(lock)) {
+    throw new Error(`Cargo.lock is missing the ${cargoName} package entry.`);
+  }
+  lock = lock.replace(cargoLockVersion, `$1${version}$2`);
+
+  return { manifest, lock };
 }
 
-const packageBodyStart = packageSectionStart + "[package]".length;
-const nextSection = /^\[/m.exec(cargoManifest.slice(packageBodyStart));
-const packageSectionEnd =
-  nextSection === null ? cargoManifest.length : packageBodyStart + nextSection.index;
-const packageSection = cargoManifest.slice(packageBodyStart, packageSectionEnd);
-const cargoName = /^name\s*=\s*"([^"]+)"/m.exec(packageSection)?.[1];
-
-if (cargoName !== packageName) {
-  throw new Error(`Package name mismatch: package.json has ${packageName}, Cargo.toml has ${cargoName}.`);
-}
-
-const cargoManifestVersion = /^version\s*=\s*"[^"]+"/m;
-if (!cargoManifestVersion.test(packageSection)) {
-  throw new Error("Cargo.toml [package] section is missing its version.");
-}
-cargoManifest = `${cargoManifest.slice(0, packageBodyStart)}${packageSection.replace(
-  cargoManifestVersion,
-  `version = "${version}"`,
-)}${cargoManifest.slice(packageSectionEnd)}`;
-
-const escapedCargoName = cargoName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const cargoLockVersion = new RegExp(
-  `(\\[\\[package\\]\\]\\r?\\nname = "${escapedCargoName}"\\r?\\nversion = ")[^"]+(")`,
-);
-if (!cargoLockVersion.test(cargoLock)) {
-  throw new Error(`Cargo.lock is missing the ${cargoName} package entry.`);
-}
-cargoLock = cargoLock.replace(cargoLockVersion, `$1${version}$2`);
+({ manifest: cargoManifest, lock: cargoLock } = synchronizeCargoPackage(
+  cargoManifest,
+  cargoLock,
+  packageName,
+));
+({ manifest: coreManifest, lock: cargoLock } = synchronizeCargoPackage(
+  coreManifest,
+  cargoLock,
+  "wilma-core",
+));
 
 packageJson.version = version;
 packageLock.version = version;
@@ -69,7 +87,8 @@ const files = [
   ["package.json", `${JSON.stringify(packageJson, null, 2)}\n`],
   ["package-lock.json", `${JSON.stringify(packageLock, null, 2)}\n`],
   ["src-tauri/Cargo.toml", cargoManifest],
-  ["src-tauri/Cargo.lock", cargoLock],
+  ["crates/wilma-core/Cargo.toml", coreManifest],
+  ["Cargo.lock", cargoLock],
   ["src-tauri/tauri.conf.json", `${JSON.stringify(tauriConfig, null, 2)}\n`],
 ];
 const checkOnly = process.argv.includes("--check");

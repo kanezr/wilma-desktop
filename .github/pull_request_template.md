@@ -16,9 +16,9 @@
 ## Testing
 
 - [ ] `npm run version:check`
-- [ ] `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check`
+- [ ] `cargo fmt --all --manifest-path Cargo.toml -- --check`
 - [ ] `npm run build`
-- [ ] `cargo test --manifest-path src-tauri/Cargo.toml`
+- [ ] `cargo test --workspace --all-targets --manifest-path Cargo.toml`
 - [ ] Not run (explain why below)
 
 Testing notes:

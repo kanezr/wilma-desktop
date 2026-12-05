@@ -30,10 +30,10 @@ jobs:
           npm run version:check
 
       - name: Check Rust formatting
-        run: cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+        run: cargo fmt --all --manifest-path Cargo.toml -- --check
 
       - name: Build frontend
         run: npm run build
 
-      - name: Run Rust tests
-        run: cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Test Rust workspace and examples
+        run: cargo test --workspace --all-targets --manifest-path Cargo.toml

@@ -20,7 +20,6 @@ const MIN_DISPATCH_GAP: Duration = Duration::from_secs(15);
 pub enum PollOutcome {
     Success,
     Error,
-    Offline,
     SessionExpired,
 }
 
@@ -28,7 +27,6 @@ pub enum PollOutcome {
 pub enum PollCompletion {
     Success,
     Error { retry_after: Duration },
-    Offline,
     SessionExpired,
 }
 
@@ -75,11 +73,8 @@ impl MessagePoller {
         self.state.lock().await.expire_timed_out(now)
     }
 
-    pub async fn defer(&self, account_id: Uuid, poll_id: Uuid, delay: Duration, now: Instant) {
-        self.state
-            .lock()
-            .await
-            .defer(account_id, poll_id, delay, now);
+    pub async fn remove_account(&self, account_id: Uuid) {
+        self.state.lock().await.remove_account(account_id);
     }
 
     pub async fn set_online(&self, online: bool, now: Instant) {
@@ -88,10 +83,6 @@ impl MessagePoller {
 
     pub async fn note_success(&self, account_id: Uuid, now: Instant) {
         self.state.lock().await.note_success(account_id, now);
-    }
-
-    pub async fn remove_account(&self, account_id: Uuid) {
-        self.state.lock().await.remove_account(account_id);
     }
 
     pub async fn status(&self, account_ids: &[Uuid]) -> (bool, HashSet<Uuid>) {
@@ -187,11 +178,6 @@ impl PollingState {
                 account.due_at = now + retry_after;
                 PollCompletion::Error { retry_after }
             }
-            PollOutcome::Offline => {
-                self.online = false;
-                account.due_at = now;
-                PollCompletion::Offline
-            }
             PollOutcome::SessionExpired => {
                 account.session_expired = true;
                 account.due_at = now + MAX_POLL_INTERVAL;
@@ -213,17 +199,14 @@ impl PollingState {
         }
     }
 
-    fn defer(&mut self, account_id: Uuid, poll_id: Uuid, delay: Duration, now: Instant) {
-        if !self
+    fn remove_account(&mut self, account_id: Uuid) {
+        self.accounts.remove(&account_id);
+        if self
             .active
             .as_ref()
-            .is_some_and(|active| active.account_id == account_id && active.poll_id == poll_id)
+            .is_some_and(|active| active.account_id == account_id)
         {
-            return;
-        }
-        self.active = None;
-        if let Some(account) = self.accounts.get_mut(&account_id) {
-            account.due_at = now + delay;
+            self.active = None;
         }
     }
 
@@ -253,17 +236,6 @@ impl PollingState {
         account.failures = 0;
         account.session_expired = false;
         account.due_at = now + poll_interval();
-    }
-
-    fn remove_account(&mut self, account_id: Uuid) {
-        self.accounts.remove(&account_id);
-        if self
-            .active
-            .as_ref()
-            .is_some_and(|active| active.account_id == account_id)
-        {
-            self.active = None;
-        }
     }
 
     fn synchronize_accounts(&mut self, account_ids: &[Uuid], now: Instant) {
@@ -309,7 +281,9 @@ fn random_duration(min: Duration, max: Duration) -> Duration {
 
 #[cfg(test)]
 mod tests {
-    use super::{error_backoff, poll_interval, PollCompletion, PollOutcome, PollingState};
+    use super::{
+        error_backoff, poll_interval, PollCompletion, PollOutcome, PollingState, RECONNECT_JITTER,
+    };
     use std::time::{Duration, Instant};
     use uuid::Uuid;
 
@@ -386,6 +360,35 @@ mod tests {
             .due_at = now;
         assert!(state
             .claim_due(&[id], now + Duration::from_secs(3600))
+            .is_some());
+    }
+
+    #[test]
+    fn polling_pauses_offline_and_resumes_with_jitter() {
+        let now = Instant::now();
+        let id = Uuid::new_v4();
+        let mut state = PollingState {
+            online: true,
+            ..PollingState::default()
+        };
+        state.synchronize_accounts(&[id], now);
+        state
+            .accounts
+            .get_mut(&id)
+            .expect("account scheduled")
+            .due_at = now;
+        state.set_online(false, now);
+        assert!(state.claim_due(&[id], now).is_none());
+
+        state.set_online(true, now + Duration::from_secs(1));
+        assert!(state
+            .claim_due(&[id], now + Duration::from_secs(1))
+            .is_none());
+        assert!(state
+            .claim_due(
+                &[id],
+                now + Duration::from_secs(1) + RECONNECT_JITTER + Duration::from_secs(1)
+            )
             .is_some());
     }
 }

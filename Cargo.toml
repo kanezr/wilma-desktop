@@ -1,0 +1,4 @@
+[workspace]
+members = ["crates/wilma-core", "src-tauri"]
+default-members = ["src-tauri"]
+resolver = "2"

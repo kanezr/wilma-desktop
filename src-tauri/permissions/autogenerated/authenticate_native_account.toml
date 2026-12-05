@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-authenticate-native-account"
+description = "Enables the authenticate_native_account command without any pre-configured scope."
+commands.allow = ["authenticate_native_account"]
+
+[[permission]]
+identifier = "deny-authenticate-native-account"
+description = "Denies the authenticate_native_account command without any pre-configured scope."
+commands.deny = ["authenticate_native_account"]

@@ -1,0 +1,12 @@
+{
+  "Messages": [
+    {
+      "Id": 31,
+      "Subject": "Archived fixture",
+      "TimeStamp": "2025-03-01 09:00",
+      "Folder": "Archive",
+      "Sender": "Teacher Example",
+      "Status": 1
+    }
+  ]
+}
