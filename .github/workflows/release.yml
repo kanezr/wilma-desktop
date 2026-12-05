@@ -54,7 +54,7 @@ jobs:
           }
 
           $installerName = "Wilma Desktop_${version}_x64-setup.exe"
-          $installerPath = Join-Path "src-tauri\target\release\bundle\nsis" $installerName
+          $installerPath = Join-Path "target\release\bundle\nsis" $installerName
           if (-not (Test-Path $installerPath)) {
             throw "Release installer was not produced: $installerPath"
           }
