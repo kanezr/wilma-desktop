@@ -5601,7 +5601,7 @@ dependencies = [
 
 [[package]]
 name = "wilma-core"
-version = "0.9.9"
+version = "1.0.1"
 dependencies = [
  "ammonia",
  "chrono",
@@ -5624,7 +5624,7 @@ dependencies = [
 
 [[package]]
 name = "wilma-desktop"
-version = "0.9.9"
+version = "1.0.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",

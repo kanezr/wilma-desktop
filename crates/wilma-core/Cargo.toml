@@ -1,6 +1,6 @@
 [package]
 name = "wilma-core"
-version = "0.9.9"
+version = "1.0.1"
 edition = "2021"
 description = "Read-only Wilma API client core"
 
