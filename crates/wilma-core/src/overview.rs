@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use chrono::{Local, NaiveDate};
 use serde::Serialize;
 use serde_json::Value;
 
@@ -92,6 +92,7 @@ pub struct Course {
     pub start_date: Option<NaiveDate>,
     pub end_date: Option<NaiveDate>,
     pub committed: bool,
+    pub active: bool,
     pub teachers: Vec<CourseTeacher>,
     pub homework: Vec<Homework>,
     pub exams: Vec<Exam>,
@@ -237,22 +238,41 @@ fn parse_course(
         }
     }
 
+    let start_date = date_field(value, "StartDate");
+    let end_date = date_field(value, "EndDate");
+    let committed = value
+        .get("Committed")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+
     Some(Course {
         id,
         name,
         code: text_field(value, "CourseCode").unwrap_or_default(),
         caption,
         course_id: integer_field(value, "CourseId"),
-        start_date: date_field(value, "StartDate"),
-        end_date: date_field(value, "EndDate"),
-        committed: value
-            .get("Committed")
-            .and_then(Value::as_bool)
-            .unwrap_or(false),
+        start_date,
+        end_date,
+        committed,
+        active: course_active_on(start_date, end_date, committed, Local::now().date_naive()),
         teachers: parse_teachers(value.get("Teachers")),
         homework,
         exams,
     })
+}
+
+fn course_active_on(
+    start_date: Option<NaiveDate>,
+    end_date: Option<NaiveDate>,
+    committed: bool,
+    today: NaiveDate,
+) -> bool {
+    if start_date.is_none() && end_date.is_none() {
+        return committed;
+    }
+
+    start_date.is_none_or(|start_date| start_date <= today)
+        && end_date.is_none_or(|end_date| end_date >= today)
 }
 
 fn parse_course_exam(
@@ -376,8 +396,31 @@ mod tests {
     use chrono::NaiveDate;
     use serde_json::Value;
 
-    use super::parse_overview;
+    use super::{course_active_on, parse_overview};
     use crate::WilmaError;
+
+    #[test]
+    fn course_activity_uses_current_dates_instead_of_commitment_flag() {
+        let today = NaiveDate::from_ymd_opt(2026, 12, 5).expect("valid date");
+        let start = NaiveDate::from_ymd_opt(2026, 8, 11);
+        let end = NaiveDate::from_ymd_opt(2027, 2, 19);
+
+        assert!(course_active_on(start, end, false, today));
+        assert!(!course_active_on(
+            Some(NaiveDate::from_ymd_opt(2027, 1, 1).expect("valid date")),
+            end,
+            true,
+            today
+        ));
+        assert!(!course_active_on(
+            start,
+            Some(NaiveDate::from_ymd_opt(2026, 11, 30).expect("valid date")),
+            true,
+            today
+        ));
+        assert!(course_active_on(None, None, true, today));
+        assert!(!course_active_on(None, None, false, today));
+    }
 
     #[test]
     fn parses_courses_homework_and_merges_exams() {

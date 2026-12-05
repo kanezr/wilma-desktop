@@ -30,12 +30,14 @@ import {
   checkForUpdates,
   getAccounts,
   getNotificationSettings,
+  getUpdatePreferences,
   isDesktopApp,
   installUpdate,
   loginNativeAccount,
   selectAccount,
   setLanguage,
   setNotificationSettings as persistNotificationSettings,
+  setUpdateCheckOnStartup,
   setNativeRole,
 } from "../lib/tauri";
 import type {
@@ -45,6 +47,7 @@ import type {
   NotificationSettings,
   NotificationSettingsInput,
   UpdateInfo,
+  UpdatePreferences,
   WilmaAccount,
 } from "../lib/tauri";
 import {
@@ -111,6 +114,11 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const [version, setVersion] = useState("");
+  const [startupUpdate, setStartupUpdate] = useState<UpdateInfo | null>(null);
+  const [startupUpdateStatus, setStartupUpdateStatus] = useState<
+    "idle" | "checking" | "available" | "installing" | "error"
+  >("idle");
+  const [startupUpdateError, setStartupUpdateError] = useState("");
   const [screen, setScreen] = useState<Screen>("loading");
   const [loginResult, setLoginResult] = useState<NativeLoginResponse | null>(null);
   const [authError, setAuthError] = useState<AuthErrorCode | null>(null);
@@ -120,6 +128,7 @@ export default function App() {
   const [forceNewAccount, setForceNewAccount] = useState(false);
   const [messageReadNoticeSeen, setMessageReadNoticeSeen] = useState(false);
   const restoreInFlight = useRef(new Set<string>());
+  const startupCheckPromise = useRef<Promise<UpdateInfo | null> | null>(null);
 
   const accounts = useAppStore((state) => state.accounts);
   const activeId = useAppStore((state) => state.activeId);
@@ -224,15 +233,33 @@ export default function App() {
           return;
         }
 
-        const [response, appVersion] = await Promise.all([
+        const [response, appVersion, updatePreferences] = await Promise.all([
           getAccounts(),
           getVersion(),
+          getUpdatePreferences(),
         ]);
         if (disposed) return;
 
         store.setBridgeReady(true);
         updateAccounts(response);
         setVersion(appVersion);
+        if (updatePreferences.checkOnStartup) {
+          const startupCheck =
+            startupCheckPromise.current ?? checkForUpdates();
+          startupCheckPromise.current = startupCheck;
+          setStartupUpdateStatus("checking");
+          void startupCheck
+            .then((update) => {
+              if (disposed) return;
+              setStartupUpdate(update);
+              setStartupUpdateStatus(update ? "available" : "idle");
+            })
+            .catch((error) => {
+              if (disposed) return;
+              setStartupUpdateError(errorMessage(error));
+              setStartupUpdateStatus("error");
+            });
+        }
         if (!response.noticeAcknowledged) {
           setScreen("notice");
         } else if (response.activeId) {
@@ -414,6 +441,18 @@ export default function App() {
     }
   };
 
+  const installStartupUpdate = async () => {
+    if (!startupUpdate) return;
+    setStartupUpdateStatus("installing");
+    setStartupUpdateError("");
+    try {
+      await installUpdate(startupUpdate.version);
+    } catch (error) {
+      setStartupUpdateError(errorMessage(error));
+      setStartupUpdateStatus("error");
+    }
+  };
+
   const activeAccount = accounts.find((account) => account.id === activeId);
 
   if (screen === "loading") {
@@ -576,6 +615,62 @@ export default function App() {
         <div className="error-banner" role="alert">
           <span>{startupError}</span>
           <button type="button" onClick={() => setStartupError("")}>{t("dismiss")}</button>
+        </div>
+      ) : null}
+      {startupUpdateStatus === "available" && startupUpdate ? (
+        <div className="startup-update-banner" role="status">
+          <span>{t("updateAvailable", { version: startupUpdate.version })}</span>
+          <button
+            className="primary-button"
+            type="button"
+            onClick={() => void installStartupUpdate()}
+          >
+            {t("installUpdate", { version: startupUpdate.version })}
+          </button>
+          <button
+            className="secondary-button"
+            type="button"
+            onClick={() => {
+              setStartupUpdate(null);
+              setStartupUpdateStatus("idle");
+            }}
+          >
+            {t("dismiss")}
+          </button>
+        </div>
+      ) : null}
+      {startupUpdateStatus === "checking" ? (
+        <div className="startup-update-banner" role="status">
+          <span>{t("checkingForUpdates")}</span>
+        </div>
+      ) : null}
+      {startupUpdateStatus === "error" ? (
+        <div className="error-banner" role="alert">
+          <span>
+            {t(startupUpdate ? "updateError" : "automaticUpdateCheckFailed")}
+          </span>
+          <details>
+            <summary>{t("details")}</summary>
+            <code>{startupUpdateError}</code>
+          </details>
+          {startupUpdate ? (
+            <button
+              className="primary-button"
+              type="button"
+              onClick={() => void installStartupUpdate()}
+            >
+              {t("installUpdate", { version: startupUpdate.version })}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => {
+              setStartupUpdateError("");
+              setStartupUpdateStatus("idle");
+            }}
+          >
+            {t("dismiss")}
+          </button>
         </div>
       ) : null}
 
@@ -921,10 +1016,39 @@ function NotificationSettingsPanel() {
 function UpdateSettingsPanel({ version }: { version: string }) {
   const { t } = useTranslation();
   const [update, setUpdate] = useState<UpdateInfo | null>(null);
+  const [preferences, setPreferences] = useState<UpdatePreferences | null>(null);
   const [status, setStatus] = useState<
     "idle" | "checking" | "current" | "available" | "installing" | "error"
   >("idle");
   const [error, setError] = useState("");
+  const [preferenceError, setPreferenceError] = useState("");
+  const [savingPreference, setSavingPreference] = useState(false);
+
+  useEffect(() => {
+    let disposed = false;
+    void getUpdatePreferences()
+      .then((result) => {
+        if (!disposed) setPreferences(result);
+      })
+      .catch((reason) => {
+        if (!disposed) setPreferenceError(errorMessage(reason));
+      });
+    return () => {
+      disposed = true;
+    };
+  }, []);
+
+  const toggleStartupCheck = async (enabled: boolean) => {
+    setSavingPreference(true);
+    setPreferenceError("");
+    try {
+      setPreferences(await setUpdateCheckOnStartup(enabled));
+    } catch (reason) {
+      setPreferenceError(errorMessage(reason));
+    } finally {
+      setSavingPreference(false);
+    }
+  };
 
   const check = async () => {
     setStatus("checking");
@@ -968,6 +1092,25 @@ function UpdateSettingsPanel({ version }: { version: string }) {
         <span>{t("settingsVersion")}</span>
         <strong>{version ? `v${version}` : t("notAvailable")}</strong>
       </div>
+      <label className="settings-preference-row">
+        <input
+          type="checkbox"
+          checked={preferences?.checkOnStartup ?? false}
+          disabled={!preferences || savingPreference}
+          onChange={(event) => void toggleStartupCheck(event.target.checked)}
+        />
+        <span>
+          <strong>{t("checkUpdatesOnStartup")}</strong>
+          <small>{t("checkUpdatesOnStartupHelp")}</small>
+        </span>
+      </label>
+      {savingPreference ? <p role="status">{t("notificationSettingsSaving")}</p> : null}
+      {preferenceError ? (
+        <section className="settings-error" role="alert">
+          <p>{t("updateSettingsSaveError")}</p>
+          <p>{preferenceError}</p>
+        </section>
+      ) : null}
       <div className="settings-update-actions">
         <button
           type="button"

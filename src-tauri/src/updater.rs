@@ -157,11 +157,15 @@ fn select_candidate(
         return Ok(None);
     }
 
-    let expected_asset = format!("Wilma Desktop_{version}_x64-setup.exe");
+    let expected_assets = [
+        format!("WilmaDesktop-{version}-x64-setup.exe"),
+        format!("Wilma.Desktop_{version}_x64-setup.exe"),
+        format!("Wilma Desktop_{version}_x64-setup.exe"),
+    ];
     let Some(asset) = release
         .assets
         .into_iter()
-        .find(|asset| asset.name == expected_asset)
+        .find(|asset| expected_assets.iter().any(|name| asset.name == *name))
     else {
         return Ok(None);
     };
@@ -312,7 +316,7 @@ mod tests {
             prerelease: false,
             body: Some("Release notes".to_string()),
             assets: vec![GitHubAsset {
-                name: format!("Wilma Desktop_{version}_x64-setup.exe"),
+                name: format!("WilmaDesktop-{version}-x64-setup.exe"),
                 browser_download_url: format!("{DOWNLOADS_BASE}v{version}/installer.exe"),
                 size: 1024,
                 digest,
@@ -331,6 +335,19 @@ mod tests {
 
         assert_eq!(candidate.version, Version::parse("0.2.0").expect("version"));
         assert_eq!(candidate.asset_size, 1024);
+    }
+
+    #[test]
+    fn selects_existing_legacy_installer_name() {
+        let mut release = release("0.2.0", Some(format!("sha256:{}", "a".repeat(64))));
+        release.assets[0].name = "Wilma.Desktop_0.2.0_x64-setup.exe".to_string();
+
+        let candidate =
+            select_candidate(release, Version::parse("0.1.0").expect("current version"))
+                .expect("select release")
+                .expect("legacy release");
+
+        assert_eq!(candidate.version, Version::parse("0.2.0").expect("version"));
     }
 
     #[test]

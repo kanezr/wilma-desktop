@@ -133,6 +133,7 @@ struct AccountStore {
     language: Language,
     notice_acknowledged: bool,
     notification_preferences: NotificationPreferences,
+    update_preferences: UpdatePreferences,
     appearance: HashMap<Uuid, crate::appearance::AppearanceSettings>,
     appearance_libraries: HashMap<Uuid, crate::appearance::AppearanceLibrary>,
 }
@@ -144,6 +145,7 @@ struct PersistedSettings {
     language: Language,
     notice_acknowledged: bool,
     notification_preferences: NotificationPreferences,
+    update_preferences: UpdatePreferences,
     appearance: HashMap<Uuid, crate::appearance::AppearanceSettings>,
     appearance_libraries: HashMap<Uuid, crate::appearance::AppearanceLibrary>,
 }
@@ -316,6 +318,26 @@ impl Default for NotificationPreferences {
     }
 }
 
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(default, rename_all = "camelCase")]
+struct UpdatePreferences {
+    check_on_startup: bool,
+}
+
+impl Default for UpdatePreferences {
+    fn default() -> Self {
+        Self {
+            check_on_startup: true,
+        }
+    }
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdatePreferencesResponse {
+    check_on_startup: bool,
+}
+
 #[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NotificationSettingsInput {
@@ -409,6 +431,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), AppError> {
         language: settings.language,
         notice_acknowledged: settings.notice_acknowledged,
         notification_preferences: settings.notification_preferences,
+        update_preferences: settings.update_preferences,
         appearance: settings.appearance,
         appearance_libraries: settings.appearance_libraries,
     };
@@ -555,6 +578,33 @@ pub async fn get_notification_settings(
     ensure_shell(&webview)?;
     let store = state.store.lock().await;
     Ok(notification_settings_response(&store))
+}
+
+#[tauri::command]
+pub async fn get_update_preferences(
+    webview: Webview,
+    state: State<'_, AppState>,
+) -> Result<UpdatePreferencesResponse, AppError> {
+    ensure_shell(&webview)?;
+    let store = state.store.lock().await;
+    Ok(update_preferences_response(&store))
+}
+
+#[tauri::command]
+pub async fn set_update_check_on_startup(
+    webview: Webview,
+    state: State<'_, AppState>,
+    enabled: bool,
+) -> Result<UpdatePreferencesResponse, AppError> {
+    ensure_shell(&webview)?;
+    let mut store = state.store.lock().await;
+    let previous = store.update_preferences.clone();
+    store.update_preferences.check_on_startup = enabled;
+    if let Err(error) = persist_settings(&state.settings_file, &store) {
+        store.update_preferences = previous;
+        return Err(error);
+    }
+    Ok(update_preferences_response(&store))
 }
 
 #[tauri::command]
@@ -963,6 +1013,7 @@ fn persist_settings(path: &Path, store: &AccountStore) -> Result<(), AppError> {
         language: store.language,
         notice_acknowledged: store.notice_acknowledged,
         notification_preferences: store.notification_preferences.clone(),
+        update_preferences: store.update_preferences.clone(),
         appearance: store.appearance.clone(),
         appearance_libraries: store.appearance_libraries.clone(),
     };
@@ -1252,6 +1303,12 @@ fn notification_settings_response(store: &AccountStore) -> NotificationSettingsR
                     .unwrap_or(true),
             })
             .collect(),
+    }
+}
+
+fn update_preferences_response(store: &AccountStore) -> UpdatePreferencesResponse {
+    UpdatePreferencesResponse {
+        check_on_startup: store.update_preferences.check_on_startup,
     }
 }
 
@@ -1826,6 +1883,7 @@ fn emit_native_status(app: &AppHandle, message: String) {
 mod native_ui_tests {
     use super::{
         load_settings, persist_settings, Account, AccountStore, Language, NotificationPreferences,
+        UpdatePreferences,
     };
     use crate::appearance::{AppearanceLibrary, AppearanceSettings};
     use std::{collections::HashMap, fs};
@@ -1856,6 +1914,9 @@ mod native_ui_tests {
                 account_enabled: HashMap::from([(id, false)]),
                 ..Default::default()
             },
+            update_preferences: UpdatePreferences {
+                check_on_startup: false,
+            },
             appearance: HashMap::from([(id, appearance)]),
             appearance_libraries: HashMap::from([(id, appearance_library.clone())]),
         };
@@ -1866,6 +1927,7 @@ mod native_ui_tests {
         assert_eq!(settings.active_id, Some(id));
         assert_eq!(settings.language, Language::Fi);
         assert!(settings.notice_acknowledged);
+        assert!(!settings.update_preferences.check_on_startup);
         assert_eq!(
             settings.notification_preferences.account_enabled.get(&id),
             Some(&false)
@@ -1882,5 +1944,13 @@ mod native_ui_tests {
             Some(&appearance_library)
         );
         fs::remove_dir_all(directory).expect("remove settings directory");
+    }
+
+    #[test]
+    fn missing_update_preferences_default_to_startup_checks_enabled() {
+        let settings: super::PersistedSettings =
+            serde_json::from_str("{}").expect("deserialize legacy settings");
+
+        assert!(settings.update_preferences.check_on_startup);
     }
 }

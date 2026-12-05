@@ -497,6 +497,25 @@ p {
   overflow-wrap: anywhere;
 }
 
+.startup-update-banner {
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.startup-update-banner > span {
+  flex: 1 1 240px;
+}
+
 .secondary-button {
   padding: 8px 12px;
   border: 1px solid var(--border);

@@ -727,8 +727,8 @@ function CourseCard({ course }: { course: WilmaCourse }) {
   return (
     <article className="school-data-card course-card">
       <div className="school-data-card-meta">
-        <span className={`school-data-status ${course.committed ? "is-upcoming" : "is-neutral"}`}>
-          {t(course.committed ? "schoolData.courseActive" : "schoolData.courseNotActive")}
+        <span className={`school-data-status ${course.active ? "is-upcoming" : "is-neutral"}`}>
+          {t(course.active ? "schoolData.courseActive" : "schoolData.courseNotActive")}
         </span>
         {course.code ? <span className="school-data-course-code">{course.code}</span> : null}
       </div>

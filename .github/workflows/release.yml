@@ -53,12 +53,13 @@ jobs:
             throw "Release tag version '$tagVersion' does not match VERSION '$version'."
           }
 
-          $installerName = "Wilma Desktop_${version}_x64-setup.exe"
-          $installerPath = Join-Path "target\release\bundle\nsis" $installerName
-          if (-not (Test-Path $installerPath)) {
-            throw "Release installer was not produced: $installerPath"
+          $builtInstallerName = "Wilma Desktop_${version}_x64-setup.exe"
+          $builtInstallerPath = Join-Path "target\release\bundle\nsis" $builtInstallerName
+          if (-not (Test-Path $builtInstallerPath)) {
+            throw "Release installer was not produced: $builtInstallerPath"
           }
-          Copy-Item $installerPath (Join-Path $env:GITHUB_WORKSPACE $installerName)
+          $releaseInstallerName = "WilmaDesktop-${version}-x64-setup.exe"
+          Copy-Item $builtInstallerPath (Join-Path $env:GITHUB_WORKSPACE $releaseInstallerName)
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v3
@@ -68,4 +69,4 @@ jobs:
           generate_release_notes: true
           prerelease: ${{ contains(github.ref_name, '-') }}
           files: |
-            Wilma Desktop_*_x64-setup.exe
+            WilmaDesktop-*-x64-setup.exe

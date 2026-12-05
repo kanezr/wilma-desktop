@@ -196,7 +196,7 @@ function summaryFor(
   }
 
   if (!data.overview) return { value: t("dashboard.waitingForData"), detail: "" };
-  const active = data.overview.courses.filter((course) => course.committed);
+  const active = data.overview.courses.filter((course) => course.active);
   return {
     value: t("dashboard.courseCount", { count: active.length }),
     detail: active[0]?.caption || active[0]?.name || t("dashboard.coursesReady"),

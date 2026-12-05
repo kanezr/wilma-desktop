@@ -140,9 +140,16 @@ void i18n.use(initReactI18next).init({
         accountNotifications: "Per-account notifications",
         updateSettingsTitle: "App updates",
         updateSettingsDescription:
-          "Checks and downloads only when you choose. Update checks contact GitHub.",
+          "Check for updates automatically or check manually. Updates are never installed without your approval.",
+        checkUpdatesOnStartup: "Check for updates when Wilma Desktop starts",
+        checkUpdatesOnStartupHelp:
+          "When enabled, the app checks GitHub at startup. It will not download or install anything until you choose.",
+        updateSettingsSaveError: "The update preference could not be saved.",
+        updateSettingsSaving: "Saving update preference…",
         checkForUpdates: "Check for updates",
         checkingForUpdates: "Checking for updates…",
+        automaticUpdateCheckFailed:
+          "The automatic update check could not be completed. You can try again in Settings.",
         noUpdatesAvailable: "No newer release was found at the configured update source.",
         updateAvailable: "Version {{version}} is available.",
         updateNotes: "Release notes",
@@ -629,9 +636,16 @@ void i18n.use(initReactI18next).init({
         accountNotifications: "Tilikohtaiset ilmoitukset",
         updateSettingsTitle: "Sovelluspäivitykset",
         updateSettingsDescription:
-          "Tarkistus ja lataus tehdään vain pyynnöstäsi. Päivitystarkistus käyttää GitHubia.",
+          "Voit tarkistaa päivitykset automaattisesti tai itse. Päivitystä ei asenneta ilman hyväksyntääsi.",
+        checkUpdatesOnStartup: "Tarkista päivitykset Wilma Desktopin käynnistyessä",
+        checkUpdatesOnStartupHelp:
+          "Kun asetus on käytössä, sovellus tarkistaa päivitykset GitHubista käynnistyessään. Lataus tai asennus vaatii aina hyväksyntäsi.",
+        updateSettingsSaveError: "Päivitysasetuksen tallentaminen epäonnistui.",
+        updateSettingsSaving: "Tallennetaan päivitysasetusta…",
         checkForUpdates: "Tarkista päivitykset",
         checkingForUpdates: "Tarkistetaan päivityksiä…",
+        automaticUpdateCheckFailed:
+          "Automaattinen päivitystarkistus epäonnistui. Voit yrittää uudelleen asetuksista.",
         noUpdatesAvailable: "Määritetystä päivityslähteestä ei löytynyt uudempaa versiota.",
         updateAvailable: "Versio {{version}} on saatavilla.",
         updateNotes: "Julkaisutiedot",

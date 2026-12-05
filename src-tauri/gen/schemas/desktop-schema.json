@@ -441,6 +441,12 @@
           "markdownDescription": "Enables the get_notification_settings command without any pre-configured scope."
         },
         {
+          "description": "Enables the get_update_preferences command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-update-preferences",
+          "markdownDescription": "Enables the get_update_preferences command without any pre-configured scope."
+        },
+        {
           "description": "Enables the import_appearance command without any pre-configured scope.",
           "type": "string",
           "const": "allow-import-appearance",
@@ -517,6 +523,12 @@
           "type": "string",
           "const": "allow-set-notification-settings",
           "markdownDescription": "Enables the set_notification_settings command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_update_check_on_startup command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-update-check-on-startup",
+          "markdownDescription": "Enables the set_update_check_on_startup command without any pre-configured scope."
         },
         {
           "description": "Denies the acknowledge_notice command without any pre-configured scope.",
@@ -615,6 +627,12 @@
           "markdownDescription": "Denies the get_notification_settings command without any pre-configured scope."
         },
         {
+          "description": "Denies the get_update_preferences command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-update-preferences",
+          "markdownDescription": "Denies the get_update_preferences command without any pre-configured scope."
+        },
+        {
           "description": "Denies the import_appearance command without any pre-configured scope.",
           "type": "string",
           "const": "deny-import-appearance",
@@ -691,6 +709,12 @@
           "type": "string",
           "const": "deny-set-notification-settings",
           "markdownDescription": "Denies the set_notification_settings command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_update_check_on_startup command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-update-check-on-startup",
+          "markdownDescription": "Denies the set_update_check_on_startup command without any pre-configured scope."
         },
         {
           "description": "Default core plugins set.\n#### This default permission set includes:\n\n- `core:path:default`\n- `core:event:default`\n- `core:window:default`\n- `core:webview:default`\n- `core:app:default`\n- `core:image:default`\n- `core:resources:default`\n- `core:menu:default`\n- `core:tray:default`",

@@ -12,6 +12,8 @@
     "allow-get-accounts",
     "allow-get-notification-settings",
     "allow-set-notification-settings",
+    "allow-get-update-preferences",
+    "allow-set-update-check-on-startup",
     "allow-add-account",
     "allow-select-account",
     "allow-remove-account",

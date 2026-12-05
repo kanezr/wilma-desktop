@@ -39,7 +39,8 @@ the app. Passwords are not written to the app's settings files or logs.
 - Choose English or Finnish and adjust the app's appearance.
 - Set message notifications, quiet hours, and whether closing the window keeps
   the app in the system tray.
-- Check for updates manually in **Settings → Updates**.
+- Check for updates automatically at startup (enabled by default) or manually
+  in **Settings → Updates**. You can turn off startup checks there.
 
 Wilma Desktop is still being developed, and not every school or Wilma feature
 may be supported. Schools that require Suomi.fi or another single sign-on (SSO)
@@ -61,8 +62,9 @@ since you last opened Messages; it is not a guaranteed unread count.
 ## Privacy
 
 - Wilma Desktop has no ads or analytics. It contacts Wilma to sign in and load
-  school information. Update checks contact GitHub only when you choose
-  **Check for updates**.
+  school information. When automatic update checks are enabled, it contacts
+  GitHub at startup; you can disable this in **Settings → Updates**. Manual
+  checks also contact GitHub.
 - If you choose to load remote images in a message or open an external link,
   your device also contacts that destination.
 - Account settings are stored on this computer. **Remember me** stores the
@@ -140,7 +142,9 @@ sovelluksen asetustiedostoihin tai lokeihin.
 - Suomen- ja englanninkielinen käyttöliittymä sekä ulkoasun asetukset.
 - Viesti-ilmoitukset, hiljaiset tunnit ja asetus, joka pitää sovelluksen
   ilmaisinalueella ikkunan sulkemisen jälkeen.
-- Päivitysten manuaalinen tarkistaminen kohdassa **Asetukset → Päivitykset**.
+- Päivitysten automaattinen tarkistaminen käynnistyksen yhteydessä (oletuksena
+  käytössä) tai manuaalinen tarkistaminen kohdassa **Asetukset → Päivitykset**.
+  Automaattisen tarkistuksen voi poistaa käytöstä asetuksista.
 
 Wilma Desktopia kehitetään edelleen, eivätkä kaikki koulut tai Wilman
 ominaisuudet välttämättä ole tuettuja. Koulut, jotka vaativat Suomi.fi- tai
@@ -164,8 +168,10 @@ vastaa lukemattomien viestien määrää.
 ## Tietosuoja
 
 - Wilma Desktopissa ei ole mainoksia tai analytiikkaa. Sovellus ottaa yhteyttä
-  Wilmaan kirjautumista ja koulutietojen lataamista varten. Päivitystarkistus
-  ottaa yhteyttä GitHubiin vain, kun valitset **Tarkista päivitykset**.
+  Wilmaan kirjautumista ja koulutietojen lataamista varten. Kun automaattinen
+  päivitystarkistus on käytössä, sovellus ottaa yhteyttä GitHubiin
+  käynnistyessään. Voit poistaa tarkistuksen käytöstä kohdassa
+  **Asetukset → Päivitykset**. Myös manuaalinen tarkistus käyttää GitHubia.
 - Jos päätät ladata viestiin etäkuvia tai avata ulkoisen linkin, laitteesi ottaa
   yhteyttä myös kyseiseen osoitteeseen.
 - Tiliasetukset tallennetaan tälle tietokoneelle. **Muista minut** tallentaa

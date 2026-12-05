@@ -2,6 +2,8 @@ const APP_COMMANDS: &[&str] = &[
     "get_accounts",
     "get_notification_settings",
     "set_notification_settings",
+    "get_update_preferences",
+    "set_update_check_on_startup",
     "add_account",
     "select_account",
     "remove_account",

@@ -1,6 +1,6 @@
 [package]
 name = "wilma-desktop"
-version = "1.0.0"
+version = "0.9.9"
 description = "Native desktop shell for Wilma"
 edition = "2021"
 

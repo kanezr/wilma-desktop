@@ -47,6 +47,10 @@ export interface UpdateInfo {
   notes: string | null;
 }
 
+export interface UpdatePreferences {
+  checkOnStartup: boolean;
+}
+
 export interface AppearanceColorOverrides {
   page: string | null;
   surface: string | null;
@@ -143,6 +147,7 @@ export interface WilmaCourse {
   start_date: string | null;
   end_date: string | null;
   committed: boolean;
+  active: boolean;
   teachers: WilmaCourseTeacher[];
   homework: WilmaHomework[];
   exams: WilmaExam[];
@@ -434,6 +439,14 @@ export function importAppearance(
 
 export function checkForUpdates(): Promise<UpdateInfo | null> {
   return invoke<UpdateInfo | null>("check_for_updates");
+}
+
+export function getUpdatePreferences(): Promise<UpdatePreferences> {
+  return invoke<UpdatePreferences>("get_update_preferences");
+}
+
+export function setUpdateCheckOnStartup(enabled: boolean): Promise<UpdatePreferences> {
+  return invoke<UpdatePreferences>("set_update_check_on_startup", { enabled });
 }
 
 export function installUpdate(version: string): Promise<void> {

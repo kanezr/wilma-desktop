@@ -24,6 +24,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             accounts::get_accounts,
             accounts::get_notification_settings,
             accounts::set_notification_settings,
+            accounts::get_update_preferences,
+            accounts::set_update_check_on_startup,
             accounts::add_account,
             accounts::select_account,
             accounts::remove_account,
