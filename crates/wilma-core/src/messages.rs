@@ -89,7 +89,7 @@ pub fn parse_printable_message(html: &str) -> Result<PrintableMessage, WilmaErro
     }
 
     let body_html = message_body_html(body, metadata_table);
-    let markdown = sanitized_markdown(&body_html);
+    let markdown = sanitized_markdown(&body_html)?;
     if markdown.is_empty() && replies.is_empty() {
         return Err(WilmaError::UnsupportedPrintableMessage);
     }
@@ -181,7 +181,7 @@ fn parse_heading_replies(body: ElementRef<'_>) -> Result<Vec<PrintableMessageRep
             .map(|offset| heading_index + 1 + offset)
             .ok_or(WilmaError::UnsupportedPrintableMessage)?;
         let html = sibling_content_html(body, metadata_index + 1, next_heading, true);
-        let markdown = sanitized_markdown(&html);
+        let markdown = sanitized_markdown(&html)?;
         if markdown.is_empty() {
             return Err(WilmaError::UnsupportedPrintableMessage);
         }
@@ -211,7 +211,7 @@ fn parse_reply_box(reply_box: ElementRef<'_>) -> Result<PrintableMessageReply, W
         .next()
         .ok_or(WilmaError::UnsupportedPrintableMessage)?;
     let (sender, sent_at) = split_reply_heading(&heading);
-    let markdown = sanitized_markdown(&inner.html());
+    let markdown = sanitized_markdown(&inner.html())?;
     if markdown.is_empty() {
         return Err(WilmaError::UnsupportedPrintableMessage);
     }
@@ -241,10 +241,11 @@ fn split_reply_heading(heading: &str) -> (Option<String>, Option<String>) {
     (nonempty(heading.to_owned()), None)
 }
 
-pub(crate) fn sanitized_markdown(html: &str) -> String {
+pub(crate) fn sanitized_markdown(html: &str) -> Result<String, WilmaError> {
     let safe_html = Builder::default().clean(html).to_string();
-    let markdown = html2md::parse_html(&safe_html).trim().to_owned();
-    markdown
+    htmd::convert(&safe_html)
+        .map(|markdown| markdown.trim().to_owned())
+        .map_err(|_| WilmaError::HtmlParser)
 }
 
 fn message_body_html(body: ElementRef<'_>, metadata_table: ElementRef<'_>) -> String {

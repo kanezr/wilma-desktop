@@ -168,7 +168,7 @@ pub(crate) fn parse_bulletin(
         None
     } else {
         let html = content_html_parts.join("\n");
-        let markdown = sanitized_markdown(&html);
+        let markdown = sanitized_markdown(&html)?;
         (!markdown.is_empty()).then_some(markdown)
     };
 

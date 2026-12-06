@@ -3,6 +3,7 @@ name = "wilma-desktop"
 version = "1.0.1"
 description = "Native desktop shell for Wilma"
 edition = "2021"
+license = "MPL-2.0"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
