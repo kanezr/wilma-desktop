@@ -8,13 +8,18 @@ Notable changes to Wilma Desktop are documented here.
 
 - Replaced the native Windows title bar with custom minimize, maximize, and close
   controls.
-- Improved dragging and resizing for the custom window frame.
+- Made it easier to drag and resize the app window.
+- Added safeguards to limit what webpages opened inside the app can do.
+- Clarified the project's Mozilla Public License 2.0 (MPL-2.0) information and
+  improved checks for licenses of included software.
+- Improved how messages and announcements are turned into readable text.
 
 ### Fixed
 
-- Blocked installer downloads from following redirects to untrusted hosts.
-- Cleaned up leftover update installer files from the temporary directory at
-  startup.
+- Prevented update downloads from being redirected to unexpected websites.
+- Removed leftover update files when the app starts.
+- Cleared saved attendance-viewing status when an account is removed.
+- Corrected credits for software used in the app.
 
 ## 1.0.1 - 2026-12-05
 

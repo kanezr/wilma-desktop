@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Wilma Desktop",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "identifier": "fi.wilmadesktop.client",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -13,9 +13,16 @@
     "windows": [],
     "security": {
       "csp": {
-        "default-src": ["'self'"],
-        "script-src": ["'self'"],
-        "style-src": ["'self'", "'unsafe-inline'"],
+        "default-src": [
+          "'self'"
+        ],
+        "script-src": [
+          "'self'"
+        ],
+        "style-src": [
+          "'self'",
+          "'unsafe-inline'"
+        ],
         "img-src": [
           "'self'",
           "asset:",
@@ -24,17 +31,39 @@
           "data:",
           "https:"
         ],
-        "font-src": ["'self'", "data:"],
-        "connect-src": ["'self'", "ipc:", "http://ipc.localhost"],
-        "object-src": ["'none'"],
-        "base-uri": ["'self'"],
-        "form-action": ["'self'"],
-        "frame-src": ["'none'"]
+        "font-src": [
+          "'self'",
+          "data:"
+        ],
+        "connect-src": [
+          "'self'",
+          "ipc:",
+          "http://ipc.localhost"
+        ],
+        "object-src": [
+          "'none'"
+        ],
+        "base-uri": [
+          "'self'"
+        ],
+        "form-action": [
+          "'self'"
+        ],
+        "frame-src": [
+          "'none'"
+        ]
       },
       "devCsp": {
-        "default-src": ["'self'"],
-        "script-src": ["'self'"],
-        "style-src": ["'self'", "'unsafe-inline'"],
+        "default-src": [
+          "'self'"
+        ],
+        "script-src": [
+          "'self'"
+        ],
+        "style-src": [
+          "'self'",
+          "'unsafe-inline'"
+        ],
         "img-src": [
           "'self'",
           "asset:",
@@ -43,7 +72,10 @@
           "data:",
           "https:"
         ],
-        "font-src": ["'self'", "data:"],
+        "font-src": [
+          "'self'",
+          "data:"
+        ],
         "connect-src": [
           "'self'",
           "ipc:",
@@ -51,10 +83,18 @@
           "http://127.0.0.1:5173",
           "ws://127.0.0.1:5173"
         ],
-        "object-src": ["'none'"],
-        "base-uri": ["'self'"],
-        "form-action": ["'self'"],
-        "frame-src": ["'none'"]
+        "object-src": [
+          "'none'"
+        ],
+        "base-uri": [
+          "'self'"
+        ],
+        "form-action": [
+          "'self'"
+        ],
+        "frame-src": [
+          "'none'"
+        ]
       }
     }
   },

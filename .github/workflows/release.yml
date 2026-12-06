@@ -61,12 +61,58 @@ jobs:
           $releaseInstallerName = "WilmaDesktop-${version}-x64-setup.exe"
           Copy-Item $builtInstallerPath (Join-Path $env:GITHUB_WORKSPACE $releaseInstallerName)
 
+          $changelog = Get-Content changelog.md -Raw
+          $changelogSections = [regex]::Split($changelog, '(?m)(?=^## )')
+          $versionPattern = "(?m)^##\s+$([regex]::Escape($version))(?:\s|$)"
+          $changelogSection = $changelogSections |
+            Where-Object { $_ -match $versionPattern } |
+            Select-Object -First 1
+          if (-not $changelogSection) {
+            $changelogSection = $changelogSections |
+              Where-Object { $_ -match '(?m)^##\s+Unreleased\s*$' } |
+              Select-Object -First 1
+          }
+          if (-not $changelogSection) {
+            throw "Could not find a changelog section for version $version or Unreleased."
+          }
+          $changelogNotes = ($changelogSection -split "`r?`n" | Select-Object -Skip 1) -join "`n"
+          $changelogNotes = $changelogNotes.Trim()
+
+          $previousTag = git tag --merged $env:GITHUB_REF_NAME --sort=-version:refname |
+            Where-Object { $_ -ne $env:GITHUB_REF_NAME } |
+            Select-Object -First 1
+          if ($previousTag) {
+            $fullChangelogUrl = "https://github.com/$env:GITHUB_REPOSITORY/compare/$previousTag...$env:GITHUB_REF_NAME"
+          } else {
+            $fullChangelogUrl = "https://github.com/$env:GITHUB_REPOSITORY/commits/$env:GITHUB_REF_NAME"
+          }
+
+          $releaseBody = @"
+          **Wilma Desktop $version**
+
+          ## Changelog
+          $changelogNotes
+
+          **Full Changelog**: $fullChangelogUrl
+
+          > **Notes & Limitations**
+          > Schools requiring Suomi.fi or external SSO are not currently supported.
+          > Signing in may log you out of Wilma on other devices, and opening messages can mark them as read.
+
+          Download the installer below.
+          "@
+          $releaseBodyPath = Join-Path $env:GITHUB_WORKSPACE "release-body.md"
+          [System.IO.File]::WriteAllText(
+            $releaseBodyPath,
+            $releaseBody.Trim(),
+            [System.Text.UTF8Encoding]::new($false)
+          )
+
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v3
         with:
           name: Wilma Desktop ${{ github.ref_name }}
-          body: Windows x64 NSIS installer. The in-app updater verifies the GitHub asset SHA-256 digest before launching it.
-          generate_release_notes: true
+          body_path: release-body.md
           prerelease: ${{ contains(github.ref_name, '-') }}
           files: |
             WilmaDesktop-*-x64-setup.exe
