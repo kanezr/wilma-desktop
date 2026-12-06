@@ -41,6 +41,7 @@ import {
   setUpdateCheckOnStartup,
   setNativeRole,
 } from "../lib/tauri";
+import { clearRemovedAttendanceStorage } from "../lib/attendanceStorage";
 import type {
   AccountsResponse,
   Language,
@@ -203,6 +204,17 @@ export default function App() {
           "account-changed",
           (event) => {
             const response = event.payload;
+            try {
+              clearRemovedAttendanceStorage(
+                window.localStorage,
+                response.accounts.map((account) => account.id),
+              );
+            } catch (error) {
+              console.error(
+                "Could not clear removed-account attendance tracking data.",
+                error,
+              );
+            }
             updateAccounts(response);
             if (!response.noticeAcknowledged) {
               setScreen("notice");
@@ -243,6 +255,17 @@ export default function App() {
         if (disposed) return;
 
         store.setBridgeReady(true);
+        try {
+          clearRemovedAttendanceStorage(
+            window.localStorage,
+            response.accounts.map((account) => account.id),
+          );
+        } catch (error) {
+          console.error(
+            "Could not clear removed-account attendance tracking data.",
+            error,
+          );
+        }
         updateAccounts(response);
         setVersion(appVersion);
         if (updatePreferences.checkOnStartup) {

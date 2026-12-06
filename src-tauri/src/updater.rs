@@ -17,6 +17,7 @@ use url::Url;
 const RELEASE_API: &str = "https://api.github.com/repos/kanezr/wilma-desktop/releases/latest";
 const DOWNLOADS_BASE: &str = "https://github.com/kanezr/wilma-desktop/releases/download/";
 const MAX_UPDATE_SIZE: u64 = 512 * 1024 * 1024;
+const TEMP_INSTALLER_PREFIX: &str = "wilma-desktop-update-";
 const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 static UPDATE_NONCE: AtomicU64 = AtomicU64::new(0);
 
@@ -66,11 +67,7 @@ pub async fn check_for_updates() -> Result<Option<UpdateInfo>, String> {
 }
 
 #[tauri::command]
-pub async fn install_update(
-    app: AppHandle,
-    version: String,
-    _webview: tauri::Webview,
-) -> Result<(), String> {
+pub async fn install_update(app: AppHandle, version: String) -> Result<(), String> {
     let requested_version =
         Version::parse(&version).map_err(|_| "The update version is invalid.".to_string())?;
     let current_version = current_version()?;
@@ -215,6 +212,16 @@ async fn download_update(candidate: &UpdateCandidate) -> Result<PathBuf, String>
         .user_agent(format!("Wilma-Desktop/{CURRENT_VERSION}"))
         .connect_timeout(Duration::from_secs(10))
         .timeout(Duration::from_secs(180))
+        .redirect(reqwest::redirect::Policy::custom(|attempt| {
+            if attempt.previous().len() >= 5 {
+                return attempt.error("too many redirects");
+            }
+            if download_host_allowed(attempt.url()) {
+                attempt.follow()
+            } else {
+                attempt.error("unexpected redirect host")
+            }
+        }))
         .build()
         .map_err(|error| format!("Could not configure installer download: {error}"))?;
     let response = client
@@ -236,7 +243,7 @@ async fn download_update(candidate: &UpdateCandidate) -> Result<PathBuf, String>
     }
 
     let installer = std::env::temp_dir().join(format!(
-        "wilma-desktop-update-{}-{}-{}.exe",
+        "{TEMP_INSTALLER_PREFIX}{}-{}-{}.exe",
         candidate.version,
         std::process::id(),
         UPDATE_NONCE.fetch_add(1, Ordering::Relaxed)
@@ -303,6 +310,70 @@ fn remove_installer(path: &Path) {
             eprintln!("Could not remove temporary installer: {error}");
         }
     }
+}
+
+pub fn cleanup_stale_installers() {
+    cleanup_stale_installers_in(&std::env::temp_dir());
+}
+
+fn cleanup_stale_installers_in(temp_directory: &Path) {
+    let entries = match std::fs::read_dir(&temp_directory) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return,
+        Err(error) => {
+            eprintln!("Could not inspect stale temporary installers: {error}");
+            return;
+        }
+    };
+
+    for entry in entries {
+        let entry = match entry {
+            Ok(entry) => entry,
+            Err(error) => {
+                eprintln!("Could not inspect a temporary directory entry: {error}");
+                continue;
+            }
+        };
+        let is_regular_file = match entry.file_type() {
+            Ok(file_type) => file_type.is_file(),
+            Err(error) => {
+                eprintln!("Could not inspect a temporary directory entry: {error}");
+                continue;
+            }
+        };
+        if !is_regular_file || !is_generated_installer_name(&entry.file_name()) {
+            continue;
+        }
+        if let Err(error) = std::fs::remove_file(entry.path()) {
+            if error.kind() != std::io::ErrorKind::NotFound {
+                eprintln!("Could not remove stale temporary installer: {error}");
+            }
+        }
+    }
+}
+
+fn is_generated_installer_name(name: &std::ffi::OsStr) -> bool {
+    let Some(stem) = name
+        .to_str()
+        .and_then(|name| name.strip_prefix(TEMP_INSTALLER_PREFIX))
+        .and_then(|name| name.strip_suffix(".exe"))
+    else {
+        return false;
+    };
+    let Some((version_and_pid, nonce)) = stem.rsplit_once('-') else {
+        return false;
+    };
+    let Some((version, process_id)) = version_and_pid.rsplit_once('-') else {
+        return false;
+    };
+
+    Version::parse(version).is_ok()
+        && !process_id.is_empty()
+        && process_id
+            .chars()
+            .all(|character| character.is_ascii_digit())
+        && !nonce.is_empty()
+        && nonce.chars().all(|character| character.is_ascii_digit())
 }
 
 #[cfg(test)]
@@ -384,5 +455,28 @@ mod tests {
         );
         assert!(parse_sha256_digest("sha1:abcd").is_err());
         assert!(parse_sha256_digest(&format!("sha256:{}", "z".repeat(64))).is_err());
+    }
+
+    #[test]
+    fn startup_cleanup_removes_generated_temp_installers_only() {
+        let temp_directory = std::env::temp_dir().join(format!(
+            "wilma-updater-cleanup-{}-{}",
+            std::process::id(),
+            UPDATE_NONCE.fetch_add(1, Ordering::Relaxed)
+        ));
+        std::fs::create_dir_all(&temp_directory).expect("create test temp directory");
+        let installer = temp_directory.join(format!("{TEMP_INSTALLER_PREFIX}1.0.1-123-0.exe"));
+        let unrelated = temp_directory.join("unrelated-installer.exe");
+        let malformed = temp_directory.join(format!("{TEMP_INSTALLER_PREFIX}not-an-installer.exe"));
+        std::fs::write(&installer, b"installer").expect("write test installer");
+        std::fs::write(&unrelated, b"keep").expect("write unrelated test file");
+        std::fs::write(&malformed, b"keep").expect("write malformed test file");
+
+        cleanup_stale_installers_in(&temp_directory);
+
+        assert!(!installer.exists());
+        assert!(unrelated.exists());
+        assert!(malformed.exists());
+        std::fs::remove_dir_all(temp_directory).expect("remove test temp directory");
     }
 }

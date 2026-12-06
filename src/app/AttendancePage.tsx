@@ -12,6 +12,7 @@ import {
   getNativeAttendance,
   isDesktopApp,
 } from "../lib/tauri";
+import { attendanceSeenStorageKey } from "../lib/attendanceStorage";
 import type {
   AttendanceRangeName,
   AttendanceRangeRequest,
@@ -36,8 +37,6 @@ interface AttendanceWeek {
   key: string;
   dates: string[];
 }
-
-const seenStoragePrefix = "wilma-desktop-attendance-seen-v1:";
 
 function diagnosticErrorText(error: unknown, depth = 0): string {
   if (depth > 2) return "";
@@ -226,7 +225,7 @@ export function AttendancePage({ accountId }: { accountId: string | null }) {
         setReport(result);
 
         try {
-          const storageKey = `${seenStoragePrefix}${accountId}`;
+          const storageKey = attendanceSeenStorageKey(accountId);
           const previousValue = window.localStorage.getItem(storageKey);
           const previousValueParsed: unknown = previousValue ? JSON.parse(previousValue) : [];
           const previousKeys = Array.isArray(previousValueParsed)

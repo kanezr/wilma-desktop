@@ -10,6 +10,12 @@ Notable changes to Wilma Desktop are documented here.
   controls.
 - Improved dragging and resizing for the custom window frame.
 
+### Fixed
+
+- Blocked installer downloads from following redirects to untrusted hosts.
+- Cleaned up leftover update installer files from the temporary directory at
+  startup.
+
 ## 1.0.1 - 2026-12-05
 
 ### Added

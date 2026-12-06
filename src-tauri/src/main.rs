@@ -48,7 +48,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             updater::check_for_updates,
             updater::install_update
         ])
-        .setup(|app| accounts::setup(app).map_err(|error| Box::new(error) as Box<dyn Error>))
+        .setup(|app| {
+            updater::cleanup_stale_installers();
+            accounts::setup(app).map_err(|error| Box::new(error) as Box<dyn Error>)
+        })
         .run(tauri::generate_context!())?;
 
     Ok(())

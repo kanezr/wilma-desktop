@@ -868,6 +868,13 @@ pub async fn remove_account(
     if let Err(error) = refresh_tray(&app, &state).await {
         emit_native_status(&app, format!("Could not refresh the system tray: {error}"));
     }
+    if let Err(error) = app.emit_to(
+        EventTarget::webview("shell"),
+        "account-changed",
+        response.clone(),
+    ) {
+        eprintln!("Account removal succeeded but the shell update failed: {error}");
+    }
     emit_notification_settings_updated(&app);
     Ok(response)
 }
