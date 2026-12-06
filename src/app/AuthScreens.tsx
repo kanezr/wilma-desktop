@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import schoolDirectory from "../wilma-schools.json";
 import type { Language, NativeLoginResponse, WilmaAccount, WilmaRole } from "../lib/tauri";
 import type { AuthErrorCode } from "./authErrors";
+import { WindowTitleBar } from "./WindowTitleBar";
 
 interface AuthFrameProps {
   language: Language;
@@ -37,6 +38,7 @@ function AuthFrame({ language, onLanguageChange, children }: AuthFrameProps) {
 
   return (
     <main className="auth-page">
+      <WindowTitleBar />
       <header className="auth-header">
         <div className="topbar-brand">
           <span className="brand-mark">W</span>

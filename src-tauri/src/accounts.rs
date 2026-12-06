@@ -58,8 +58,6 @@ pub enum AppError {
     Appearance(#[from] crate::appearance::AppearanceError),
     #[error("This command is only available to the desktop shell.")]
     UnauthorizedWebview,
-    #[error("There are no accounts to select.")]
-    NoAccounts,
     #[error("The main application window is unavailable.")]
     MainWindowUnavailable,
     #[error("Could not finish saving the account because cleanup also failed: {0}")]
@@ -459,11 +457,9 @@ pub fn setup(app: &mut tauri::App) -> Result<(), AppError> {
         .title("Wilma Desktop")
         .inner_size(INITIAL_WINDOW_WIDTH, INITIAL_WINDOW_HEIGHT)
         .min_inner_size(800.0, 600.0)
-        .menu(crate::build_menu(app.handle(), language)?)
-        .on_menu_event(|window, event| {
-            super::dispatch_menu_event(window, event.id().as_ref().to_owned());
-        })
+        .decorations(false)
         .build()?;
+    window.set_decorations(false)?;
     let close_app = app.handle().clone();
     let close_window = window.clone();
     window.on_window_event(move |event| {
@@ -729,7 +725,6 @@ pub async fn set_message_polling_online(
 pub async fn set_language(
     app: AppHandle,
     webview: Webview,
-    window: Window,
     state: State<'_, AppState>,
     language: Language,
 ) -> Result<AccountsResponse, AppError> {
@@ -737,15 +732,10 @@ pub async fn set_language(
     let mut store = state.store.lock().await;
     let previous_language = store.language;
     if language != previous_language {
-        window.set_menu(crate::build_menu(&app, language)?)?;
         store.language = language;
         if let Err(error) = persist_settings(&state.settings_file, &store) {
             store.language = previous_language;
-            let restore_settings = persist_settings(&state.settings_file, &store);
-            let restore_menu = crate::build_menu(&app, previous_language)
-                .map_err(AppError::from)
-                .and_then(|menu| window.set_menu(menu).map(|_| ()).map_err(AppError::from));
-            if let Err(restore_error) = restore_settings.and(restore_menu) {
+            if let Err(restore_error) = persist_settings(&state.settings_file, &store) {
                 return Err(AppError::SettingsRollbackFailed(format!(
                     "{error}; {restore_error}"
                 )));
@@ -889,38 +879,6 @@ fn accounts_response(store: &AccountStore) -> AccountsResponse {
         language: store.language,
         notice_acknowledged: store.notice_acknowledged,
     }
-}
-
-pub async fn select_account_at(
-    state: &AppState,
-    index: usize,
-) -> Result<AccountsResponse, AppError> {
-    let mut store = state.store.lock().await;
-    let id = store
-        .accounts
-        .get(index)
-        .map(|account| account.id)
-        .ok_or(AppError::AccountNotFound)?;
-    select_account_locked(state, &mut store, id)
-}
-
-pub async fn select_next_account(state: &AppState) -> Result<AccountsResponse, AppError> {
-    let mut store = state.store.lock().await;
-    if store.accounts.is_empty() {
-        return Err(AppError::NoAccounts);
-    }
-    let current_index = store
-        .active_id
-        .and_then(|active_id| {
-            store
-                .accounts
-                .iter()
-                .position(|account| account.id == active_id)
-        })
-        .unwrap_or(store.accounts.len() - 1);
-    let next_index = (current_index + 1) % store.accounts.len();
-    let id = store.accounts[next_index].id;
-    select_account_locked(state, &mut store, id)
 }
 
 fn select_account_locked(

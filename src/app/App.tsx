@@ -15,6 +15,7 @@ import {
   Settings,
   Sun,
 } from "lucide-react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useTranslation } from "react-i18next";
 import {
   Navigate,
@@ -62,6 +63,7 @@ import type { AuthErrorCode } from "./authErrors";
 import { useAppStore, type ThemeMode } from "./store";
 import { AppearanceEditor } from "./AppearanceEditor";
 import { Dashboard } from "./Dashboard";
+import { WindowTitleBar } from "./WindowTitleBar";
 import { useAppearanceStore } from "../theme/appearanceStore";
 import type { SchoolDataKind } from "./SchoolDataPage";
 
@@ -414,17 +416,53 @@ export default function App() {
     }
   };
 
-  const switchAccount = async (id: string) => {
-    try {
-      const response = await selectAccount(id);
-      updateAccounts(response);
-      await restoreAccount(id);
-    } catch (error) {
-      const code = classifyAuthError(error);
-      setAuthError(code === "credentialsMissing" ? null : code);
-      setScreen("login");
-    }
-  };
+  const switchAccount = useCallback(
+    async (id: string) => {
+      try {
+        const response = await selectAccount(id);
+        updateAccounts(response);
+        await restoreAccount(id);
+      } catch (error) {
+        const code = classifyAuthError(error);
+        setAuthError(code === "credentialsMissing" ? null : code);
+        setScreen("login");
+      }
+    },
+    [restoreAccount, updateAccounts],
+  );
+
+  useEffect(() => {
+    if (!isDesktopApp()) return;
+
+    const handleShortcut = (event: KeyboardEvent) => {
+      if (event.key === "F11" && !event.ctrlKey && !event.altKey) {
+        event.preventDefault();
+        void getCurrentWindow()
+          .isFullscreen()
+          .then((fullscreen) => getCurrentWindow().setFullscreen(!fullscreen))
+          .catch((error) => setStartupError(errorMessage(error)));
+        return;
+      }
+
+      if (!event.ctrlKey || event.altKey || event.metaKey) return;
+      if (event.key === "Tab" && accounts.length > 0) {
+        event.preventDefault();
+        const currentIndex = accounts.findIndex((account) => account.id === activeId);
+        const nextIndex = (currentIndex + 1) % accounts.length;
+        void switchAccount(accounts[nextIndex].id);
+        return;
+      }
+
+      const accountIndex = Number(event.key) - 1;
+      if (accountIndex >= 0 && accountIndex < Math.min(accounts.length, 9)) {
+        event.preventDefault();
+        void switchAccount(accounts[accountIndex].id);
+      }
+    };
+
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, [accounts, activeId, switchAccount]);
 
   const toggleTheme = () => {
     const activeTheme =
@@ -509,6 +547,7 @@ export default function App() {
   if (screen === "startup-error") {
     return (
       <main className="auth-page">
+        <WindowTitleBar />
         <section className="auth-card" role="alert">
           <h1>{t("startupError")}</h1>
           <details><summary>{t("details")}</summary><code>{startupError}</code></details>
@@ -525,6 +564,7 @@ export default function App() {
 
   return (
     <div className="app-frame">
+      <WindowTitleBar />
       <header className="topbar">
         <div className="topbar-brand" aria-label={t("appName")}>
           <span className="brand-mark">W</span>

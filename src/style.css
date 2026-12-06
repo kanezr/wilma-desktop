@@ -41,6 +41,17 @@ body {
   background: transparent;
 }
 
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
 button,
 select {
   font: inherit;
@@ -56,6 +67,153 @@ select:focus-visible {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+.window-titlebar {
+  position: relative;
+  z-index: 20;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  color: var(--topbarText);
+  background: var(--topbar);
+  user-select: none;
+}
+
+[data-tauri-drag-region] {
+  app-region: drag;
+}
+
+.window-resize-handles {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  pointer-events: none;
+}
+
+.window-resize-handles > div {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.window-resize-north,
+.window-resize-south {
+  right: 8px;
+  left: 8px;
+  height: 4px;
+  cursor: ns-resize;
+}
+
+.window-resize-north {
+  top: 0;
+}
+
+.window-resize-south {
+  bottom: 0;
+}
+
+.window-resize-east,
+.window-resize-west {
+  top: 8px;
+  bottom: 8px;
+  width: 4px;
+  cursor: ew-resize;
+}
+
+.window-resize-east {
+  right: 0;
+}
+
+.window-resize-west {
+  left: 0;
+}
+
+.window-resize-northwest,
+.window-resize-northeast,
+.window-resize-southwest,
+.window-resize-southeast {
+  width: 8px;
+  height: 8px;
+}
+
+.window-resize-northwest {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+
+.window-resize-northeast {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+
+.window-resize-southwest {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+
+.window-resize-southeast {
+  right: 0;
+  bottom: 0;
+  cursor: nwse-resize;
+}
+
+.window-titlebar-name {
+  padding-left: 14px;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.window-control-error {
+  margin-left: auto;
+  padding: 0 12px;
+  color: #ffd1c9;
+  font-size: 11px;
+}
+
+.window-titlebar-drag-space {
+  align-self: stretch;
+  min-width: 0;
+  flex: 1;
+}
+
+.window-controls {
+  height: 36px;
+  margin-left: auto;
+  display: flex;
+}
+
+.window-controls button {
+  width: 46px;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  color: var(--topbarText);
+  background: transparent;
+  cursor: pointer;
+}
+
+.window-controls button:hover {
+  background: color-mix(in srgb, var(--topbarText) 16%, transparent);
+}
+
+.window-controls button.window-close:hover {
+  color: #fff;
+  background: #c42b1c;
+}
+
+.window-controls button:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline-offset: -3px;
 }
 
 .topbar {

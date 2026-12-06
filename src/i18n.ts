@@ -8,6 +8,11 @@ void i18n.use(initReactI18next).init({
     en: {
       translation: {
         appName: "Wilma Desktop",
+        windowMinimize: "Minimize",
+        windowMaximize: "Maximize",
+        windowRestore: "Restore",
+        windowClose: "Close",
+        windowControlError: "Window control failed.",
         tagline: "Your school, at a glance",
         nav: {
           home: "Home",
@@ -503,6 +508,11 @@ void i18n.use(initReactI18next).init({
     fi: {
       translation: {
         appName: "Wilma Desktop",
+        windowMinimize: "Pienennä",
+        windowMaximize: "Suurenna",
+        windowRestore: "Palauta",
+        windowClose: "Sulje",
+        windowControlError: "Ikkunan hallinta epäonnistui.",
         tagline: "Koulupäiväsi yhdellä silmäyksellä",
         nav: {
           home: "Etusivu",
