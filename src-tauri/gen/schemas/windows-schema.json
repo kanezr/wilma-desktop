@@ -471,6 +471,12 @@
           "markdownDescription": "Enables the login_native_account command without any pre-configured scope."
         },
         {
+          "description": "Enables the logout_native_account command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-logout-native-account",
+          "markdownDescription": "Enables the logout_native_account command without any pre-configured scope."
+        },
+        {
           "description": "Enables the remove_account command without any pre-configured scope.",
           "type": "string",
           "const": "allow-remove-account",
@@ -655,6 +661,12 @@
           "type": "string",
           "const": "deny-login-native-account",
           "markdownDescription": "Denies the login_native_account command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the logout_native_account command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-logout-native-account",
+          "markdownDescription": "Denies the logout_native_account command without any pre-configured scope."
         },
         {
           "description": "Denies the remove_account command without any pre-configured scope.",

@@ -1,5 +1,13 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { Eye, EyeOff, KeyRound, School, ShieldCheck, UserRound } from "lucide-react";
+import {
+  ArrowLeft,
+  Eye,
+  EyeOff,
+  KeyRound,
+  School,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import schoolDirectory from "../wilma-schools.json";
 import type { Language, NativeLoginResponse, WilmaAccount, WilmaRole } from "../lib/tauri";
@@ -28,6 +36,7 @@ function LanguagePicker({
       >
         <option value="en">English</option>
         <option value="fi">Suomi</option>
+        <option value="sv">Svenska</option>
       </select>
     </label>
   );
@@ -121,6 +130,7 @@ interface LoginScreenProps extends Pick<AuthFrameProps, "language" | "onLanguage
   initialAccount?: WilmaAccount;
   busy: boolean;
   error: AuthErrorCode | null;
+  onBack?: () => void;
   onSubmit: (values: LoginFormValues) => void;
 }
 
@@ -132,6 +142,7 @@ export function LoginScreen({
   initialAccount,
   busy,
   error,
+  onBack,
   onSubmit,
 }: LoginScreenProps) {
   const { t } = useTranslation();
@@ -187,6 +198,17 @@ export function LoginScreen({
   return (
     <AuthFrame language={language} onLanguageChange={onLanguageChange}>
       <form className="auth-card login-card" onSubmit={submit}>
+        {onBack ? (
+          <button
+            className="secondary-button login-back-button"
+            type="button"
+            onClick={onBack}
+            disabled={busy}
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            {t("backToWilma")}
+          </button>
+        ) : null}
         <div className="auth-icon"><KeyRound size={22} aria-hidden="true" /></div>
         <p className="eyebrow">{t("secureSignIn")}</p>
         <h1>{t("loginTitle")}</h1>

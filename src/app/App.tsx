@@ -35,6 +35,7 @@ import {
   isDesktopApp,
   installUpdate,
   loginNativeAccount,
+  removeAccount,
   selectAccount,
   setLanguage,
   setNotificationSettings as persistNotificationSettings,
@@ -128,9 +129,12 @@ export default function App() {
   const [noticeError, setNoticeError] = useState(false);
   const [startupError, setStartupError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [deleteAccountDialogOpen, setDeleteAccountDialogOpen] = useState(false);
   const [forceNewAccount, setForceNewAccount] = useState(false);
+  const [addingAccount, setAddingAccount] = useState(false);
   const [messageReadNoticeSeen, setMessageReadNoticeSeen] = useState(false);
-  const restoreInFlight = useRef(new Set<string>());
+  const accountBeforeAdding = useRef<string | null>(null);
+  const restoreInFlight = useRef(new Map<string, Promise<void>>());
   const startupCheckPromise = useRef<Promise<UpdateInfo | null> | null>(null);
 
   const accounts = useAppStore((state) => state.accounts);
@@ -146,6 +150,18 @@ export default function App() {
     return () => window.removeEventListener("contextmenu", preventNativeContextMenu);
   }, []);
 
+  useEffect(() => {
+    if (!deleteAccountDialogOpen) return;
+
+    const handleDialogKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDeleteAccountDialogOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleDialogKeyDown);
+    return () => window.removeEventListener("keydown", handleDialogKeyDown);
+  }, [deleteAccountDialogOpen]);
+
   const updateAccounts = useCallback(
     (response: AccountsResponse) => {
       useAppStore.getState().setAccountsResponse(response);
@@ -157,26 +173,41 @@ export default function App() {
   const acceptLogin = useCallback((response: NativeLoginResponse) => {
     setLoginResult(response);
     setAuthError(null);
+    setAddingAccount(false);
+    accountBeforeAdding.current = null;
     setScreen(response.roles.length > 1 ? "roles" : "main");
   }, []);
 
   const restoreAccount = useCallback(
     async (id: string) => {
-      if (restoreInFlight.current.has(id)) return;
-      restoreInFlight.current.add(id);
-      setBusy(true);
-      setAuthError(null);
-      setScreen("restoring");
+      const currentRestore = restoreInFlight.current.get(id);
+      if (currentRestore) {
+        await currentRestore;
+        return;
+      }
 
+      const restore = (async () => {
+        setBusy(true);
+        setAuthError(null);
+        setScreen("restoring");
+
+        try {
+          acceptLogin(await loginNativeAccount(id));
+        } catch (error) {
+          const code = classifyAuthError(error);
+          setScreen("login");
+          setAuthError(code === "credentialsMissing" ? null : code);
+        } finally {
+          setBusy(false);
+        }
+      })();
+      restoreInFlight.current.set(id, restore);
       try {
-        acceptLogin(await loginNativeAccount(id));
-      } catch (error) {
-        const code = classifyAuthError(error);
-        setScreen("login");
-        setAuthError(code === "credentialsMissing" ? null : code);
+        await restore;
       } finally {
-        restoreInFlight.current.delete(id);
-        setBusy(false);
+        if (restoreInFlight.current.get(id) === restore) {
+          restoreInFlight.current.delete(id);
+        }
       }
     },
     [acceptLogin],
@@ -454,6 +485,49 @@ export default function App() {
     [restoreAccount, updateAccounts],
   );
 
+  const cancelAddingAccount = () => {
+    const previousAccountId = accountBeforeAdding.current;
+    accountBeforeAdding.current = null;
+    setForceNewAccount(false);
+    setAddingAccount(false);
+    setAuthError(null);
+
+    if (
+      previousAccountId &&
+      useAppStore.getState().activeId !== previousAccountId
+    ) {
+      void switchAccount(previousAccountId);
+      return;
+    }
+
+    setScreen("main");
+  };
+
+  const deleteActiveAccount = async () => {
+    if (!activeId || busy) return;
+
+    setDeleteAccountDialogOpen(false);
+    setBusy(true);
+    try {
+      const response = await removeAccount(activeId);
+      updateAccounts(response);
+      setLoginResult(null);
+      setAuthError(null);
+      setForceNewAccount(false);
+      setAddingAccount(false);
+      accountBeforeAdding.current = null;
+      if (response.activeId) {
+        await restoreAccount(response.activeId);
+      } else {
+        setScreen("login");
+      }
+    } catch (error) {
+      setStartupError(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   useEffect(() => {
     if (!isDesktopApp()) return;
 
@@ -551,6 +625,7 @@ export default function App() {
         initialAccount={forceNewAccount ? undefined : activeAccount}
         busy={busy}
         error={authError}
+        onBack={addingAccount ? cancelAddingAccount : undefined}
         onSubmit={(values) => void submitLogin(values)}
       />
     );
@@ -623,6 +698,7 @@ export default function App() {
             >
               <option value="en">EN</option>
               <option value="fi">FI</option>
+              <option value="sv">SV</option>
             </select>
           </label>
           <button
@@ -659,7 +735,9 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
+                  accountBeforeAdding.current = activeId;
                   setForceNewAccount(true);
+                  setAddingAccount(true);
                   setAuthError(null);
                   setScreen("login");
                 }}
@@ -668,6 +746,14 @@ export default function App() {
               </button>
               <button type="button" onClick={() => setScreen("notice-review")}>
                 {t("viewNotice")}
+              </button>
+              <button
+                className="account-menu-logout"
+                type="button"
+                disabled={busy}
+                onClick={() => setDeleteAccountDialogOpen(true)}
+              >
+                {t("deleteAccount")}
               </button>
             </div>
           </details>
@@ -800,6 +886,40 @@ export default function App() {
         <span>{t("footer")}</span>
         <span>{version ? `v${version}` : ""}</span>
       </footer>
+
+      {deleteAccountDialogOpen ? (
+        <div className="message-dialog-backdrop">
+          <section
+            className="message-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-account-title"
+            aria-describedby="delete-account-description"
+          >
+            <p className="eyebrow">{activeAccount?.label ?? t("accountMenu")}</p>
+            <h2 id="delete-account-title">{t("deleteAccountTitle")}</h2>
+            <p id="delete-account-description">{t("deleteAccountConfirmation")}</p>
+            <div className="message-dialog-actions">
+              <button
+                className="secondary-button"
+                type="button"
+                autoFocus
+                onClick={() => setDeleteAccountDialogOpen(false)}
+              >
+                {t("cancelDeletion")}
+              </button>
+              <button
+                className="secondary-button danger-button"
+                type="button"
+                disabled={busy}
+                onClick={() => void deleteActiveAccount()}
+              >
+                {t("deleteAccount")}
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </div>
   );
 }

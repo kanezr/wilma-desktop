@@ -32,6 +32,7 @@
     "allow-install-update",
     "allow-authenticate-native-account",
     "allow-login-native-account",
+    "allow-logout-native-account",
     "allow-set-native-role",
     "allow-get-native-messages",
     "allow-get-native-message",

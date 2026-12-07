@@ -122,6 +122,7 @@ pub enum Language {
     #[default]
     En,
     Fi,
+    Sv,
 }
 
 #[derive(Default)]
@@ -401,12 +402,18 @@ pub fn setup(app: &mut tauri::App) -> Result<(), AppError> {
     let message_cache_dir = app_data_dir.join("wilma-cache").join("messages");
     let accounts_file = app_data_dir.join("accounts.json");
     let settings_file = app_data_dir.join("settings.json");
-    let accounts = load_accounts(&accounts_file)?;
+    let mut accounts = load_accounts(&accounts_file)?;
+    let unremembered_account_ids =
+        prune_unremembered_accounts(&mut accounts, crate::native::has_remembered_credentials)?;
     let mut settings = load_settings(&settings_file, &accounts)?;
     let account_ids = accounts
         .iter()
         .map(|account| account.id)
         .collect::<HashSet<_>>();
+    settings
+        .notification_preferences
+        .account_enabled
+        .retain(|id, _| account_ids.contains(id));
     settings.appearance.retain(|id, _| account_ids.contains(id));
     for appearance in settings.appearance.values() {
         crate::appearance::validate_settings(appearance).map_err(|_| AppError::InvalidSettings)?;
@@ -436,6 +443,15 @@ pub fn setup(app: &mut tauri::App) -> Result<(), AppError> {
     let language = store.language;
     let notification_preferences = store.notification_preferences.clone();
     let minimize_to_tray = notification_preferences.minimize_to_tray;
+    if !app.manage(crate::native::NativeState::default()) {
+        return Err(AppError::InvalidAccountStore);
+    }
+    for id in unremembered_account_ids {
+        crate::native::remove_saved_credentials(id)?;
+        crate::message_cache::remove_account_cache(&message_cache_dir, id)?;
+        crate::appearance::remove_account_assets(&app_data_dir, id)?;
+    }
+    persist_accounts(&accounts_file, &accounts)?;
     persist_settings(&settings_file, &store)?;
     if !app.manage(AppState {
         store: Mutex::new(store),
@@ -446,9 +462,6 @@ pub fn setup(app: &mut tauri::App) -> Result<(), AppError> {
         minimize_to_tray: AtomicBool::new(minimize_to_tray),
         tray_icon: StdMutex::new(None),
     }) {
-        return Err(AppError::InvalidAccountStore);
-    }
-    if !app.manage(crate::native::NativeState::default()) {
         return Err(AppError::InvalidAccountStore);
     }
     register_notification_action_handler(app.handle().clone())?;
@@ -986,6 +999,21 @@ fn persist_settings(path: &Path, store: &AccountStore) -> Result<(), AppError> {
     Ok(())
 }
 
+fn prune_unremembered_accounts(
+    accounts: &mut Vec<Account>,
+    mut has_credentials: impl FnMut(Uuid) -> Result<bool, AppError>,
+) -> Result<Vec<Uuid>, AppError> {
+    let mut unremembered_ids = Vec::new();
+    for account in accounts.iter() {
+        if !has_credentials(account.id)? {
+            unremembered_ids.push(account.id);
+        }
+    }
+    let unremembered_set = unremembered_ids.iter().copied().collect::<HashSet<_>>();
+    accounts.retain(|account| !unremembered_set.contains(&account.id));
+    Ok(unremembered_ids)
+}
+
 fn persist_accounts(path: &Path, accounts: &[Account]) -> Result<(), AppError> {
     let contents = serde_json::to_vec_pretty(accounts)?;
     fs::write(path, contents)?;
@@ -1347,26 +1375,40 @@ fn show_message_notification(
     new_messages: usize,
     language: Language,
 ) -> Result<(), AppError> {
-    let (title, body) = if language == Language::Fi {
-        let message_count = if new_messages == 1 {
-            "uusi viesti"
-        } else {
-            "uutta viestiä"
-        };
-        (
-            "Uusia Wilma-viestejä",
-            format!("{}: {} {message_count}", account.label, new_messages),
-        )
-    } else {
-        let message_count = if new_messages == 1 {
-            "new message"
-        } else {
-            "new messages"
-        };
-        (
-            "New Wilma messages",
-            format!("{}: {} {message_count}", account.label, new_messages),
-        )
+    let (title, body) = match language {
+        Language::En => {
+            let message_count = if new_messages == 1 {
+                "new message"
+            } else {
+                "new messages"
+            };
+            (
+                "New Wilma messages",
+                format!("{}: {} {message_count}", account.label, new_messages),
+            )
+        }
+        Language::Fi => {
+            let message_count = if new_messages == 1 {
+                "uusi viesti"
+            } else {
+                "uutta viestiä"
+            };
+            (
+                "Uusia Wilma-viestejä",
+                format!("{}: {} {message_count}", account.label, new_messages),
+            )
+        }
+        Language::Sv => {
+            let message_count = if new_messages == 1 {
+                "nytt meddelande"
+            } else {
+                "nya meddelanden"
+            };
+            (
+                "Nya Wilma-meddelanden",
+                format!("{}: {} {message_count}", account.label, new_messages),
+            )
+        }
     };
     app.notification()
         .builder()
@@ -1382,22 +1424,28 @@ fn show_session_expired_notification(
     account: &Account,
     language: Language,
 ) -> Result<(), AppError> {
-    let (title, body) = if language == Language::Fi {
-        (
-            "Wilma-kirjautuminen vanhentui",
-            format!(
-                "{}: Kirjaudu uudelleen jatkaaksesi viestien päivitystä.",
-                account.label
-            ),
-        )
-    } else {
-        (
+    let (title, body) = match language {
+        Language::En => (
             "Wilma sign-in expired",
             format!(
                 "{}: Sign in again to resume message updates.",
                 account.label
             ),
-        )
+        ),
+        Language::Fi => (
+            "Wilma-kirjautuminen vanhentui",
+            format!(
+                "{}: Kirjaudu uudelleen jatkaaksesi viestien päivitystä.",
+                account.label
+            ),
+        ),
+        Language::Sv => (
+            "Wilma-inloggningen har upphört",
+            format!(
+                "{}: Logga in igen för att återuppta uppdateringen av meddelanden.",
+                account.label
+            ),
+        ),
     };
     app.notification()
         .builder()
@@ -1564,12 +1612,38 @@ fn build_tray_menu(
     expired_accounts: &HashSet<Uuid>,
     online: bool,
 ) -> Result<Menu<tauri::Wry>, AppError> {
-    let finnish = language == Language::Fi;
+    let (open_label, sign_in_again, offline_label, pause_label, tray_label, quit_label) =
+        match language {
+            Language::En => (
+                "Open",
+                "Sign in again",
+                "Offline",
+                "Pause notifications",
+                "Minimize to tray on close",
+                "Quit",
+            ),
+            Language::Fi => (
+                "Avaa",
+                "Kirjaudu uudelleen",
+                "Ei verkkoyhteyttä",
+                "Keskeytä ilmoitukset",
+                "Sulje ilmaisinalueelle",
+                "Lopeta",
+            ),
+            Language::Sv => (
+                "Öppna",
+                "Logga in igen",
+                "Offline",
+                "Pausa aviseringar",
+                "Minimera till aktivitetsfältet när fönstret stängs",
+                "Avsluta",
+            ),
+        };
     let menu = Menu::new(app)?;
     menu.append(&MenuItem::with_id(
         app,
         "tray-open",
-        if finnish { "Avaa" } else { "Open" },
+        open_label,
         true,
         None::<&str>,
     )?)?;
@@ -1577,25 +1651,22 @@ fn build_tray_menu(
 
     for account in accounts {
         let status = if expired_accounts.contains(&account.id) {
-            if finnish {
-                "Kirjaudu uudelleen"
-            } else {
-                "Sign in again"
-            }
-            .to_owned()
+            sign_in_again.to_owned()
         } else if !online {
-            if finnish {
-                "Ei verkkoyhteyttä"
-            } else {
-                "Offline"
-            }
-            .to_owned()
+            offline_label.to_owned()
         } else {
             let count = counts.get(&account.id).copied().unwrap_or(0);
-            if finnish {
-                format!("{count} uutta listan katselun jälkeen")
-            } else {
-                format!("{count} new since viewing the list")
+            match language {
+                Language::En => format!("{count} new since viewing the list"),
+                Language::Fi => format!("{count} uutta listan katselun jälkeen"),
+                Language::Sv => {
+                    let new_messages = if count == 1 {
+                        "nytt meddelande"
+                    } else {
+                        "nya meddelanden"
+                    };
+                    format!("{count} {new_messages} sedan listan visades")
+                }
             }
         };
         menu.append(&MenuItem::with_id(
@@ -1611,11 +1682,7 @@ fn build_tray_menu(
     menu.append(&CheckMenuItem::with_id(
         app,
         "tray-pause-notifications",
-        if finnish {
-            "Keskeytä ilmoitukset"
-        } else {
-            "Pause notifications"
-        },
+        pause_label,
         true,
         preferences.paused,
         None::<&str>,
@@ -1623,11 +1690,7 @@ fn build_tray_menu(
     menu.append(&CheckMenuItem::with_id(
         app,
         "tray-minimize-to-tray",
-        if finnish {
-            "Sulje ilmaisinalueelle"
-        } else {
-            "Minimize to tray on close"
-        },
+        tray_label,
         true,
         preferences.minimize_to_tray,
         None::<&str>,
@@ -1636,7 +1699,7 @@ fn build_tray_menu(
     menu.append(&MenuItem::with_id(
         app,
         "tray-quit",
-        if finnish { "Lopeta" } else { "Quit" },
+        quit_label,
         true,
         None::<&str>,
     )?)?;
@@ -1681,10 +1744,19 @@ async fn refresh_tray(app: &AppHandle, state: &AppState) -> Result<(), AppError>
         online,
     )?;
     let icon = badged_tray_image(app, total_new)?;
-    let tooltip = if language == Language::Fi {
-        format!("Wilma Desktop — {total_new} uutta viestiä listan katselun jälkeen")
-    } else {
-        format!("Wilma Desktop — {total_new} new since viewing Messages")
+    let tooltip = match language {
+        Language::En => format!("Wilma Desktop — {total_new} new since viewing Messages"),
+        Language::Fi => {
+            format!("Wilma Desktop — {total_new} uutta viestiä listan katselun jälkeen")
+        }
+        Language::Sv => {
+            let new_messages = if total_new == 1 {
+                "nytt meddelande"
+            } else {
+                "nya meddelanden"
+            };
+            format!("Wilma Desktop — {total_new} {new_messages} sedan du visade Meddelanden")
+        }
     };
     let tray_guard = state
         .tray_icon
@@ -1847,12 +1919,25 @@ fn emit_native_status(app: &AppHandle, message: String) {
 #[cfg(test)]
 mod native_ui_tests {
     use super::{
-        load_settings, persist_settings, Account, AccountStore, Language, NotificationPreferences,
-        UpdatePreferences,
+        load_settings, persist_settings, prune_unremembered_accounts, Account, AccountStore,
+        Language, NotificationPreferences, UpdatePreferences,
     };
     use crate::appearance::{AppearanceLibrary, AppearanceSettings};
-    use std::{collections::HashMap, fs};
+    use std::{
+        collections::{HashMap, HashSet},
+        fs,
+    };
     use uuid::Uuid;
+
+    #[test]
+    fn swedish_language_code_round_trips() {
+        let serialized = serde_json::to_string(&Language::Sv).expect("serialize Swedish language");
+        assert_eq!(serialized, "\"sv\"");
+
+        let language: Language =
+            serde_json::from_str(&serialized).expect("deserialize Swedish language");
+        assert_eq!(language, Language::Sv);
+    }
 
     #[test]
     fn settings_round_trip_active_account_without_webview_state() {
@@ -1909,6 +1994,30 @@ mod native_ui_tests {
             Some(&appearance_library)
         );
         fs::remove_dir_all(directory).expect("remove settings directory");
+    }
+
+    #[test]
+    fn accounts_without_saved_credentials_are_removed_on_restart() {
+        let remembered = Account {
+            id: Uuid::new_v4(),
+            label: "Remembered".to_owned(),
+            url: "https://remembered.inschool.fi".to_owned(),
+        };
+        let temporary = Account {
+            id: Uuid::new_v4(),
+            label: "Temporary".to_owned(),
+            url: "https://temporary.inschool.fi".to_owned(),
+        };
+        let mut accounts = vec![remembered.clone(), temporary.clone()];
+        let remembered_ids = HashSet::from([remembered.id]);
+
+        let removed_ids =
+            prune_unremembered_accounts(&mut accounts, |id| Ok(remembered_ids.contains(&id)))
+                .expect("prune unremembered accounts");
+
+        assert_eq!(accounts.len(), 1);
+        assert_eq!(accounts[0].id, remembered.id);
+        assert_eq!(removed_ids, vec![temporary.id]);
     }
 
     #[test]

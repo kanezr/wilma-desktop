@@ -30,13 +30,16 @@ With **Remember me** turned on, the app saves your sign-in in Windows
 Credential Manager so it can sign in again next time. With it turned off, the
 sign-in stays in memory only and you will need to enter it again after closing
 the app. Passwords are not written to the app's settings files or logs.
+Choosing **Sign out** from the account menu ends the active session and removes
+that account's saved sign-in. The account itself and its settings remain, so
+you can sign in to it again later.
 
 ## What you can do
 
 - View messages, your schedule, attendance, homework, exams, grades,
   announcements, and courses.
 - Add and switch between school accounts.
-- Choose English or Finnish and adjust the app's appearance.
+- Choose English, Finnish, or Swedish and adjust the app's appearance.
 - Set message notifications, quiet hours, and whether closing the window keeps
   the app in the system tray.
 - Check for updates automatically at startup (enabled by default) or manually
@@ -133,13 +136,16 @@ Credential Manageriin ja voi kirjautua uudelleen seuraavalla käynnistyskerralla
 Kun valinta ei ole käytössä, kirjautumistiedot säilyvät vain muistissa ja ne on
 annettava uudelleen sovelluksen sulkemisen jälkeen. Salasanaa ei tallenneta
 sovelluksen asetustiedostoihin tai lokeihin.
+Tilivalikon **Kirjaudu ulos** -valinta päättää aktiivisen istunnon ja poistaa
+tilin tallennetut kirjautumistiedot. Tili ja sen asetukset säilyvät, joten voit
+kirjautua siihen myöhemmin uudelleen.
 
 ## Ominaisuudet
 
 - Viestit, lukujärjestys, poissaolot, läksyt, kokeet, arvosanat, tiedotteet ja
   kurssit.
 - Useiden Wilma-tilien lisääminen ja vaihtaminen.
-- Suomen- ja englanninkielinen käyttöliittymä sekä ulkoasun asetukset.
+- Suomen-, ruotsin- ja englanninkielinen käyttöliittymä sekä ulkoasun asetukset.
 - Viesti-ilmoitukset, hiljaiset tunnit ja asetus, joka pitää sovelluksen
   ilmaisinalueella ikkunan sulkemisen jälkeen.
 - Päivitysten automaattinen tarkistaminen käynnistyksen yhteydessä (oletuksena

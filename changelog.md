@@ -2,6 +2,20 @@
 
 Notable changes to Wilma Desktop are documented here.
 
+
+## 1.2.0 - 2026-12-07
+
+### Added
+- Account sign-out button
+
+### Changed
+- Accounts without saved sign-in details are removed from the account list when
+  the app starts.
+
+### Fixed
+- Navigator not showing fully on all resolutions, now scrollable so you can see 
+  all the buttons on the navigator.
+
 ## 1.1.0 - 2026-12-06
 
 ### Changed

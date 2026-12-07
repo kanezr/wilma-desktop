@@ -34,6 +34,23 @@ fn delete_credentials(id: Uuid) -> Result<(), KeyringError> {
     }
 }
 
+pub(crate) fn has_remembered_credentials(id: Uuid) -> Result<bool, AppError> {
+    let entry = Entry::new(KEYRING_SERVICE, &id.to_string())
+        .map_err(|error| AppError::CredentialStore(error.to_string()))?;
+    match entry.get_password() {
+        Ok(secret) => {
+            drop(Zeroizing::new(secret));
+            Ok(true)
+        }
+        Err(KeyringError::NoEntry) => Ok(false),
+        Err(error) => Err(AppError::CredentialStore(error.to_string())),
+    }
+}
+
+pub(crate) fn remove_saved_credentials(id: Uuid) -> Result<(), AppError> {
+    delete_credentials(id).map_err(|error| AppError::CredentialStore(error.to_string()))
+}
+
 #[derive(Default)]
 struct RestoreAttempt {
     count: u8,

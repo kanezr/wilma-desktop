@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-logout-native-account"
+description = "Enables the logout_native_account command without any pre-configured scope."
+commands.allow = ["logout_native_account"]
+
+[[permission]]
+identifier = "deny-logout-native-account"
+description = "Denies the logout_native_account command without any pre-configured scope."
+commands.deny = ["logout_native_account"]

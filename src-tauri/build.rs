@@ -13,6 +13,7 @@ const APP_COMMANDS: &[&str] = &[
     "set_message_polling_online",
     "authenticate_native_account",
     "login_native_account",
+    "logout_native_account",
     "set_native_role",
     "get_native_messages",
     "get_native_message",

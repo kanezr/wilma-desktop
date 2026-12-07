@@ -1,5 +1,6 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import { swedish } from "./locales/sv";
 
 void i18n.use(initReactI18next).init({
   fallbackLng: "en",
@@ -48,6 +49,7 @@ void i18n.use(initReactI18next).init({
         done: "Done",
         savingNotice: "Saving…",
         secureSignIn: "Secure sign-in",
+        backToWilma: "Back to Wilma",
         loginTitle: "Sign in to Wilma",
         loginDescription:
           "Choose your school and enter your Wilma username and password.",
@@ -79,6 +81,11 @@ void i18n.use(initReactI18next).init({
         accountMenu: "Account",
         switchAccount: "Switch account",
         addAnotherAccount: "Add another account",
+        deleteAccount: "Delete account",
+        deleteAccountTitle: "Delete this account from Wilma Desktop?",
+        deleteAccountConfirmation:
+          "This removes the account, saved login, cached messages, and settings from this computer. It does not delete your Wilma account.",
+        cancelDeletion: "Keep account",
         viewNotice: "About · View notice",
         aboutTitle: "About Wilma Desktop",
         aboutDescription:
@@ -548,6 +555,7 @@ void i18n.use(initReactI18next).init({
         done: "Valmis",
         savingNotice: "Tallennetaan…",
         secureSignIn: "Turvallinen kirjautuminen",
+        backToWilma: "Takaisin Wilmaan",
         loginTitle: "Kirjaudu Wilmaan",
         loginDescription:
           "Valitse koulu ja anna Wilma-käyttäjätunnuksesi ja salasanasi.",
@@ -579,6 +587,11 @@ void i18n.use(initReactI18next).init({
         accountMenu: "Tili",
         switchAccount: "Vaihda tiliä",
         addAnotherAccount: "Lisää toinen tili",
+        deleteAccount: "Poista tili",
+        deleteAccountTitle: "Poistetaanko tili Wilma Desktopista?",
+        deleteAccountConfirmation:
+          "Tämä poistaa tilin, tallennetun kirjautumisen, välimuistissa olevat viestit ja asetukset tältä tietokoneelta. Se ei poista Wilma-tiliäsi.",
+        cancelDeletion: "Säilytä tili",
         viewNotice: "Tietoja · Näytä ilmoitus",
         aboutTitle: "Tietoja Wilma Desktopista",
         aboutDescription:
@@ -1005,6 +1018,9 @@ void i18n.use(initReactI18next).init({
         languageSaveFailure: "Kieliasetusta ei voitu tallentaa.",
         footer: "Epävirallinen sovellus · Tiedot pysyvät tällä tietokoneella",
       },
+    },
+    sv: {
+      translation: swedish,
     },
   },
 });

@@ -1,6 +1,6 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 
-export type Language = "en" | "fi";
+export type Language = "en" | "fi" | "sv";
 
 export interface WilmaAccount {
   id: string;
@@ -318,6 +318,10 @@ export function acknowledgeNotice(): Promise<AccountsResponse> {
 
 export function addAccount(label: string, url: string): Promise<WilmaAccount> {
   return invoke<WilmaAccount>("add_account", { label, url });
+}
+
+export function removeAccount(id: string): Promise<AccountsResponse> {
+  return invoke<AccountsResponse>("remove_account", { id });
 }
 
 export function selectAccount(id: string): Promise<AccountsResponse> {

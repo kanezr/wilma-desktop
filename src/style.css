@@ -254,15 +254,25 @@ select:focus-visible {
 }
 
 .topbar-navigation {
+  min-width: 0;
+  flex: 1 1 auto;
   display: flex;
   align-items: stretch;
   align-self: stretch;
   gap: 2px;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.topbar-navigation::-webkit-scrollbar {
+  display: none;
 }
 
 .topbar-link {
   position: relative;
+  flex: 0 0 auto;
   padding: 0 12px;
   display: flex;
   align-items: center;
@@ -399,6 +409,12 @@ select:focus-visible {
 .account-menu-popover button:disabled {
   color: var(--accent);
   cursor: default;
+}
+
+.account-menu-popover .account-menu-logout {
+  margin-top: 5px;
+  border-top: 1px solid var(--border);
+  color: #a33b35;
 }
 
 .account-dot,
@@ -855,6 +871,11 @@ p {
 .login-card {
   display: flex;
   flex-direction: column;
+}
+
+.login-back-button {
+  align-self: flex-start;
+  margin-bottom: 20px;
 }
 
 .field-label {
