@@ -2,7 +2,7 @@
 
 Notable changes to Wilma Desktop are documented here.
 
-## Unreleased
+## 1.2.1 - 2026-12-07
 
 ### Added
 - Optionally start Wilma Desktop when you sign in to Windows and keep it in the
