@@ -1,6 +1,6 @@
 [package]
 name = "wilma-desktop"
-version = "1.2.0"
+version = "1.2.1"
 description = "Native desktop shell for Wilma"
 edition = "2021"
 license = "MPL-2.0"
@@ -22,6 +22,7 @@ url = "2"
 keyring = { version = "3.6.3", default-features = false, features = ["windows-native", "apple-native", "linux-native"] }
 zeroize = "1"
 tauri-plugin-window-state = "2"
+tauri-plugin-autostart = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-notification = "2"

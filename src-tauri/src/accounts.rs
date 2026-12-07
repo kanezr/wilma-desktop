@@ -18,6 +18,7 @@ use tauri::{
     AppHandle, Emitter, EventTarget, Manager, State, Webview, WebviewBuilder, WebviewUrl, Window,
     WindowEvent,
 };
+use tauri_plugin_autostart::ManagerExt as AutostartManagerExt;
 use tauri_plugin_notification::NotificationExt;
 use thiserror::Error;
 use time::OffsetDateTime;
@@ -70,6 +71,10 @@ pub enum AppError {
     MessageCacheTaskFailed(String),
     #[error("The notification plugin could not be initialized: {0}")]
     Notification(String),
+    #[error("Windows startup registration failed: {0}")]
+    Autostart(String),
+    #[error("Windows startup registration rollback failed after saving settings failed: {0}")]
+    AutostartRollback(String),
     #[error("The application icon could not be loaded for the system tray.")]
     MissingTrayIcon,
     #[error("The local tray icon state is unavailable.")]
@@ -300,6 +305,7 @@ struct NotificationPreferences {
     quiet_hours_start: u16,
     quiet_hours_end: u16,
     minimize_to_tray: bool,
+    start_with_windows: bool,
     paused: bool,
 }
 
@@ -312,6 +318,7 @@ impl Default for NotificationPreferences {
             quiet_hours_start: 22 * 60,
             quiet_hours_end: 7 * 60,
             minimize_to_tray: true,
+            start_with_windows: false,
             paused: false,
         }
     }
@@ -342,6 +349,7 @@ pub struct UpdatePreferencesResponse {
 pub struct NotificationSettingsInput {
     messages_enabled: bool,
     minimize_to_tray: bool,
+    start_with_windows: bool,
     quiet_hours_enabled: bool,
     quiet_hours_start: String,
     quiet_hours_end: String,
@@ -362,6 +370,7 @@ struct NotificationAccountSetting {
 pub struct NotificationSettingsResponse {
     messages_enabled: bool,
     minimize_to_tray: bool,
+    start_with_windows: bool,
     quiet_hours_enabled: bool,
     quiet_hours_start: String,
     quiet_hours_end: String,
@@ -396,7 +405,7 @@ pub struct ClearMessageCacheResponse {
     cleared: u64,
 }
 
-pub fn setup(app: &mut tauri::App) -> Result<(), AppError> {
+pub fn setup(app: &mut tauri::App, started_from_autostart: bool) -> Result<(), AppError> {
     let app_data_dir = app.path().app_local_data_dir()?;
     fs::create_dir_all(&app_data_dir)?;
     let message_cache_dir = app_data_dir.join("wilma-cache").join("messages");
@@ -443,6 +452,22 @@ pub fn setup(app: &mut tauri::App) -> Result<(), AppError> {
     let language = store.language;
     let notification_preferences = store.notification_preferences.clone();
     let minimize_to_tray = notification_preferences.minimize_to_tray;
+    let start_hidden = started_from_autostart && notification_preferences.start_with_windows;
+    let autolaunch = app.autolaunch();
+    let autolaunch_enabled = autolaunch
+        .is_enabled()
+        .map_err(|error| AppError::Autostart(error.to_string()))?;
+    if autolaunch_enabled != notification_preferences.start_with_windows {
+        if notification_preferences.start_with_windows {
+            autolaunch
+                .enable()
+                .map_err(|error| AppError::Autostart(error.to_string()))?;
+        } else {
+            autolaunch
+                .disable()
+                .map_err(|error| AppError::Autostart(error.to_string()))?;
+        }
+    }
     if !app.manage(crate::native::NativeState::default()) {
         return Err(AppError::InvalidAccountStore);
     }
@@ -471,6 +496,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), AppError> {
         .inner_size(INITIAL_WINDOW_WIDTH, INITIAL_WINDOW_HEIGHT)
         .min_inner_size(800.0, 600.0)
         .decorations(false)
+        .visible(!start_hidden)
         .build()?;
     window.set_decorations(false)?;
     let close_app = app.handle().clone();
@@ -641,6 +667,10 @@ pub async fn set_notification_settings(
         account_enabled.insert(id, enabled);
     }
 
+    let autolaunch = app.autolaunch();
+    let was_autolaunch_enabled = autolaunch
+        .is_enabled()
+        .map_err(|error| AppError::Autostart(error.to_string()))?;
     let previous_preferences = store.notification_preferences.clone();
     for id in &account_ids {
         if let Some(enabled) = account_enabled.get(id) {
@@ -652,12 +682,36 @@ pub async fn set_notification_settings(
     }
     store.notification_preferences.messages_enabled = settings.messages_enabled;
     store.notification_preferences.minimize_to_tray = settings.minimize_to_tray;
+    store.notification_preferences.start_with_windows = settings.start_with_windows;
     store.notification_preferences.quiet_hours_enabled = settings.quiet_hours_enabled;
     store.notification_preferences.quiet_hours_start = quiet_hours_start;
     store.notification_preferences.quiet_hours_end = quiet_hours_end;
     store.notification_preferences.paused = settings.paused;
+    if was_autolaunch_enabled != settings.start_with_windows {
+        let result = if settings.start_with_windows {
+            autolaunch.enable()
+        } else {
+            autolaunch.disable()
+        };
+        if let Err(error) = result {
+            store.notification_preferences = previous_preferences;
+            return Err(AppError::Autostart(error.to_string()));
+        }
+    }
     if let Err(error) = persist_settings(&state.settings_file, &store) {
         store.notification_preferences = previous_preferences;
+        if was_autolaunch_enabled != settings.start_with_windows {
+            let rollback = if was_autolaunch_enabled {
+                autolaunch.enable()
+            } else {
+                autolaunch.disable()
+            };
+            if let Err(rollback_error) = rollback {
+                return Err(AppError::AutostartRollback(format!(
+                    "{error}; {rollback_error}"
+                )));
+            }
+        }
         return Err(error);
     }
     state
@@ -1279,6 +1333,7 @@ fn notification_settings_response(store: &AccountStore) -> NotificationSettingsR
     NotificationSettingsResponse {
         messages_enabled: preferences.messages_enabled,
         minimize_to_tray: preferences.minimize_to_tray,
+        start_with_windows: preferences.start_with_windows,
         quiet_hours_enabled: preferences.quiet_hours_enabled,
         quiet_hours_start: format_quiet_hours_time(preferences.quiet_hours_start),
         quiet_hours_end: format_quiet_hours_time(preferences.quiet_hours_end),
@@ -1928,6 +1983,17 @@ mod native_ui_tests {
         fs,
     };
     use uuid::Uuid;
+
+    #[test]
+    fn autostart_is_disabled_by_default_and_for_existing_settings() {
+        assert!(!NotificationPreferences::default().start_with_windows);
+
+        let preferences: NotificationPreferences = serde_json::from_str(
+            r#"{"messagesEnabled":true,"accountEnabled":{},"quietHoursEnabled":false,"quietHoursStart":1320,"quietHoursEnd":420,"minimizeToTray":true,"paused":false}"#,
+        )
+        .expect("deserialize settings saved before the autostart option existed");
+        assert!(!preferences.start_with_windows);
+    }
 
     #[test]
     fn swedish_language_code_round_trips() {

@@ -46,6 +46,8 @@ Wilma account.
 - Choose English, Finnish, or Swedish and adjust the app's appearance.
 - Set message notifications, quiet hours, and whether closing the window keeps
   the app in the system tray.
+- Optionally start Wilma Desktop with Windows and keep it in the system tray so
+  message notifications can arrive.
 - Check for updates automatically at startup (enabled by default) or manually
   in **Settings → Updates**. You can turn off startup checks there.
 
@@ -65,6 +67,10 @@ turn notifications off globally or for individual accounts, pause them, or set
 quiet hours. Notification text shows the account name and message count, not
 the message subject or contents. The tray count is for new messages detected
 since you last opened Messages; it is not a guaranteed unread count.
+Enable **Start with Windows and open in the tray** in **Settings → Notifications
+& tray** to let Wilma Desktop run in the background after you sign in. This is
+off by default. Keep **Remember me** enabled on accounts you want checked for
+new messages.
 
 ## Privacy
 
@@ -159,6 +165,8 @@ Wilma-tiliäsi.
 - Suomen-, ruotsin- ja englanninkielinen käyttöliittymä sekä ulkoasun asetukset.
 - Viesti-ilmoitukset, hiljaiset tunnit ja asetus, joka pitää sovelluksen
   ilmaisinalueella ikkunan sulkemisen jälkeen.
+- Sovelluksen voi käynnistää valinnaisesti Windowsin kanssa ilmaisinalueelle,
+  jotta viesti-ilmoitukset voivat saapua taustalla.
 - Päivitysten automaattinen tarkistaminen käynnistyksen yhteydessä (oletuksena
   käytössä) tai manuaalinen tarkistaminen kohdassa **Asetukset → Päivitykset**.
   Automaattisen tarkistuksen voi poistaa käytöstä asetuksista.
@@ -181,6 +189,10 @@ keskeyttää ne tai asettaa hiljaiset tunnit. Ilmoituksessa näkyvät tilin nimi
 viestimäärä, ei viestin aihe tai sisältö. Ilmaisinalueen laskuri näyttää uudet
 viestit, jotka on havaittu Viestit-näkymän avaamisen jälkeen; se ei välttämättä
 vastaa lukemattomien viestien määrää.
+Ota taustakäynnistys käyttöön kohdassa **Asetukset → Ilmoitukset ja
+ilmaisinalue** valitsemalla **Käynnistä Windowsin kanssa ilmaisinalueelle**.
+Asetus on oletuksena poissa käytöstä. Pidä **Muista minut** valittuna tileillä,
+joilta haluat ilmoituksia uusista viesteistä.
 
 ## Tietosuoja
 

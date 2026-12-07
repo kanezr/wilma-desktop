@@ -2,6 +2,16 @@
 
 Notable changes to Wilma Desktop are documented here.
 
+## Unreleased
+
+### Added
+- Optionally start Wilma Desktop when you sign in to Windows and keep it in the
+  system tray so message notifications can arrive.
+
+### Changed
+- Use the mouse wheel or trackpad over the top navigation to scroll it
+  sideways. The page scrolls normally elsewhere, and the navigation scrollbar
+  stays hidden.
 
 ## 1.2.0 - 2026-12-07
 

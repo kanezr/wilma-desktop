@@ -1076,6 +1076,7 @@ function NotificationSettingsPanel() {
     const input: NotificationSettingsInput = {
       messagesEnabled: next.messagesEnabled,
       minimizeToTray: next.minimizeToTray,
+      startWithWindows: next.startWithWindows,
       quietHoursEnabled: next.quietHoursEnabled,
       quietHoursStart: next.quietHoursStart,
       quietHoursEnd: next.quietHoursEnd,
@@ -1174,6 +1175,18 @@ function NotificationSettingsPanel() {
             <span>
               <strong>{t("minimizeToTray")}</strong>
               <small>{t("minimizeToTrayHelp")}</small>
+            </span>
+          </label>
+          <label className="settings-preference-row">
+            <input
+              type="checkbox"
+              checked={settings.startWithWindows}
+              disabled={saving}
+              onChange={(event) => update({ startWithWindows: event.target.checked })}
+            />
+            <span>
+              <strong>{t("startWithWindows")}</strong>
+              <small>{t("startWithWindowsHelp")}</small>
             </span>
           </label>
           <label className="settings-preference-row">

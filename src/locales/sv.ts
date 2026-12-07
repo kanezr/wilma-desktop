@@ -124,6 +124,9 @@ export const swedish = {
   pauseNotificationsHelp: "Stäng tillfälligt av aviseringar för alla konton.",
   minimizeToTray: "Minimera till aktivitetsfältet när fönstret stängs",
   minimizeToTrayHelp: "Låt Wilma Desktop fortsätta köras i aktivitetsfältet när fönstret stängs.",
+  startWithWindows: "Starta med Windows och öppna i aktivitetsfältet",
+  startWithWindowsHelp:
+    "Starta Wilma Desktop när du loggar in i Windows. Låt Kom ihåg mig vara aktiverat för konton som ska kontrolleras efter nya meddelanden.",
   quietHours: "Tysta tider",
   quietHoursHelp: "Stäng av meddelandeaviseringar under den valda lokala tidsperioden.",
   quietHoursStart: "Börjar",

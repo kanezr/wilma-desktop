@@ -24,6 +24,7 @@ export interface NotificationAccountSetting {
 export interface NotificationSettings {
   messagesEnabled: boolean;
   minimizeToTray: boolean;
+  startWithWindows: boolean;
   quietHoursEnabled: boolean;
   quietHoursStart: string;
   quietHoursEnd: string;
@@ -34,6 +35,7 @@ export interface NotificationSettings {
 export interface NotificationSettingsInput {
   messagesEnabled: boolean;
   minimizeToTray: boolean;
+  startWithWindows: boolean;
   quietHoursEnabled: boolean;
   quietHoursStart: string;
   quietHoursEnd: string;

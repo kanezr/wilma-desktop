@@ -145,6 +145,9 @@ void i18n.use(initReactI18next).init({
         pauseNotificationsHelp: "Temporarily silence notifications for every account.",
         minimizeToTray: "Minimize to tray on close",
         minimizeToTrayHelp: "Keep Wilma Desktop running in the system tray when the window is closed.",
+        startWithWindows: "Start with Windows and open in the tray",
+        startWithWindowsHelp:
+          "Start Wilma Desktop when you sign in to Windows. Keep Remember me enabled on the accounts you want checked for new messages.",
         quietHours: "Quiet hours",
         quietHoursHelp: "Silence message notifications during the selected local time range.",
         quietHoursStart: "Start",
@@ -652,6 +655,9 @@ void i18n.use(initReactI18next).init({
         pauseNotificationsHelp: "Hiljennä ilmoitukset tilapäisesti kaikilta tileiltä.",
         minimizeToTray: "Pienennä ilmaisinalueelle suljettaessa",
         minimizeToTrayHelp: "Pidä Wilma Desktop käynnissä ilmaisinalueella, kun ikkuna suljetaan.",
+        startWithWindows: "Käynnistä Windowsin kanssa ilmaisinalueelle",
+        startWithWindowsHelp:
+          "Käynnistä Wilma Desktop, kun kirjaudut Windowsiin. Pidä Muista minut -asetus käytössä tileillä, joilta haluat ilmoituksia.",
         quietHours: "Hiljaiset tunnit",
         quietHoursHelp: "Hiljennä viesti-ilmoitukset valituksi paikalliseksi aikaväliksi.",
         quietHoursStart: "Alkaa",

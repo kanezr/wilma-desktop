@@ -10,8 +10,28 @@ mod native;
 mod updater;
 
 fn main() -> Result<(), Box<dyn Error>> {
+    let started_from_autostart =
+        std::env::args_os().any(|arg| arg == std::ffi::OsStr::new("--from-autostart"));
+    let window_state_flags = if started_from_autostart {
+        tauri_plugin_window_state::StateFlags::SIZE
+            | tauri_plugin_window_state::StateFlags::POSITION
+            | tauri_plugin_window_state::StateFlags::MAXIMIZED
+            | tauri_plugin_window_state::StateFlags::DECORATIONS
+            | tauri_plugin_window_state::StateFlags::FULLSCREEN
+    } else {
+        tauri_plugin_window_state::StateFlags::all()
+    };
     tauri::Builder::default()
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(window_state_flags)
+                .build(),
+        )
+        .plugin(
+            tauri_plugin_autostart::Builder::new()
+                .arg("--from-autostart")
+                .build(),
+        )
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
@@ -48,9 +68,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             updater::check_for_updates,
             updater::install_update
         ])
-        .setup(|app| {
+        .setup(move |app| {
             updater::cleanup_stale_installers();
-            accounts::setup(app).map_err(|error| Box::new(error) as Box<dyn Error>)
+            accounts::setup(app, started_from_autostart)
+                .map_err(|error| Box::new(error) as Box<dyn Error>)
         })
         .run(tauri::generate_context!())?;
 
