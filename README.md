@@ -27,12 +27,16 @@ the app, so you do not need to enter a Wilma web address.
 ### Remembering your sign-in
 
 With **Remember me** turned on, the app saves your sign-in in Windows
-Credential Manager so it can sign in again next time. With it turned off, the
-sign-in stays in memory only and you will need to enter it again after closing
-the app. Passwords are not written to the app's settings files or logs.
-Choosing **Sign out** from the account menu ends the active session and removes
-that account's saved sign-in. The account itself and its settings remain, so
-you can sign in to it again later.
+Credential Manager so it can restore the account when you next open the app.
+With it turned off, the sign-in stays in memory only for the current session.
+The account and its local data are removed the next time you start the app, so
+you will need to add it and sign in again. Passwords are not written to the
+app's settings files or logs.
+
+Choose **Delete account** from the account menu to remove an account right away.
+The app asks you to confirm, then removes that account's saved sign-in, cached
+messages, and account settings from this computer. This does not delete your
+Wilma account.
 
 ## What you can do
 
@@ -71,10 +75,13 @@ since you last opened Messages; it is not a guaranteed unread count.
 - If you choose to load remote images in a message or open an external link,
   your device also contacts that destination.
 - Account settings are stored on this computer. **Remember me** stores the
-  sign-in in Windows Credential Manager; otherwise it is kept in memory only.
+  sign-in in Windows Credential Manager. Without it, the sign-in stays in
+  memory for the current session, and the account's local data is removed the
+  next time the app starts.
 - The app stores message-list details and locally caches the printable content
   of messages you open. This local message cache is not encrypted. Removing an
-  account also removes its saved sign-in and message cache.
+  account also removes its saved sign-in, message cache, account settings, and
+  appearance files from this computer.
 - Updates are never installed automatically. The app downloads an update only
   after you choose to install one.
 
@@ -132,13 +139,17 @@ joten Wilman verkko-osoitetta ei tarvitse syöttää.
 ### Kirjautumistietojen muistaminen
 
 Kun **Muista minut** on valittuna, sovellus tallentaa kirjautumistiedot Windowsin
-Credential Manageriin ja voi kirjautua uudelleen seuraavalla käynnistyskerralla.
-Kun valinta ei ole käytössä, kirjautumistiedot säilyvät vain muistissa ja ne on
-annettava uudelleen sovelluksen sulkemisen jälkeen. Salasanaa ei tallenneta
-sovelluksen asetustiedostoihin tai lokeihin.
-Tilivalikon **Kirjaudu ulos** -valinta päättää aktiivisen istunnon ja poistaa
-tilin tallennetut kirjautumistiedot. Tili ja sen asetukset säilyvät, joten voit
-kirjautua siihen myöhemmin uudelleen.
+Credential Manageriin, jotta tili voidaan palauttaa, kun sovellus avataan
+seuraavan kerran. Kun valinta ei ole käytössä, kirjautumistiedot säilyvät vain
+muistissa nykyisen istunnon ajan. Tili ja sen paikalliset tiedot poistetaan
+sovelluksen seuraavalla käynnistyskerralla, joten se täytyy lisätä ja siihen
+täytyy kirjautua uudelleen. Salasanaa ei tallenneta sovelluksen asetustiedostoihin
+tai lokeihin.
+
+Valitse tilivalikosta **Poista tili**, jos haluat poistaa tilin heti. Sovellus
+pyytää vahvistamaan poiston ja poistaa sitten tilin tallennetut kirjautumistiedot,
+välimuistissa olevat viestit ja asetukset tältä tietokoneelta. Tämä ei poista
+Wilma-tiliäsi.
 
 ## Ominaisuudet
 
@@ -181,11 +192,13 @@ vastaa lukemattomien viestien määrää.
 - Jos päätät ladata viestiin etäkuvia tai avata ulkoisen linkin, laitteesi ottaa
   yhteyttä myös kyseiseen osoitteeseen.
 - Tiliasetukset tallennetaan tälle tietokoneelle. **Muista minut** tallentaa
-  kirjautumistiedot Windows Credential Manageriin; muussa tapauksessa ne
-  säilyvät vain muistissa.
+  kirjautumistiedot Windows Credential Manageriin. Muussa tapauksessa
+  kirjautumistiedot säilyvät muistissa nykyisen istunnon ajan ja tilin
+  paikalliset tiedot poistetaan sovelluksen seuraavalla käynnistyskerralla.
 - Sovellus tallentaa viestilistojen tietoja ja paikallisen tulostettavan
   välimuistin avaamistasi viesteistä. Välimuistia ei ole salattu. Tilin
-  poistaminen poistaa myös sen tallennetut kirjautumistiedot ja viestivälimuistin.
+  poistaminen poistaa myös sen tallennetut kirjautumistiedot, viestivälimuistin,
+  tiliasetukset ja ulkoasutiedostot tältä tietokoneelta.
 - Päivityksiä ei asenneta automaattisesti. Sovellus lataa päivityksen vasta,
   kun valitset sen asentamisen.
 
