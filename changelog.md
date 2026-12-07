@@ -7,6 +7,7 @@ Notable changes to Wilma Desktop are documented here.
 
 ### Added
 - Account sign-out button
+- Added Swedish
 
 ### Changed
 - Accounts without saved sign-in details are removed from the account list when
