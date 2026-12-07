@@ -134,6 +134,7 @@ export default function App() {
   const [addingAccount, setAddingAccount] = useState(false);
   const [messageReadNoticeSeen, setMessageReadNoticeSeen] = useState(false);
   const accountBeforeAdding = useRef<string | null>(null);
+  const navigationRef = useRef<HTMLElement | null>(null);
   const restoreInFlight = useRef(new Map<string, Promise<void>>());
   const startupCheckPromise = useRef<Promise<UpdateInfo | null> | null>(null);
 
@@ -149,6 +150,38 @@ export default function App() {
     window.addEventListener("contextmenu", preventNativeContextMenu);
     return () => window.removeEventListener("contextmenu", preventNativeContextMenu);
   }, []);
+
+  useEffect(() => {
+    const navigationElement = navigationRef.current;
+    if (!navigationElement) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      if (
+        event.ctrlKey ||
+        navigationElement.scrollWidth <= navigationElement.clientWidth
+      ) {
+        return;
+      }
+
+      const delta =
+        Math.abs(event.deltaX) > Math.abs(event.deltaY)
+          ? event.deltaX
+          : event.deltaY;
+      if (delta === 0) return;
+
+      const normalizedDelta =
+        event.deltaMode === WheelEvent.DOM_DELTA_LINE
+          ? delta * 16
+          : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+            ? delta * navigationElement.clientWidth
+            : delta;
+      event.preventDefault();
+      navigationElement.scrollLeft += normalizedDelta;
+    };
+
+    navigationElement.addEventListener("wheel", handleWheel, { passive: false });
+    return () => navigationElement.removeEventListener("wheel", handleWheel);
+  }, [screen]);
 
   useEffect(() => {
     if (!deleteAccountDialogOpen) return;
@@ -669,7 +702,11 @@ export default function App() {
           <span className="brand-name">{t("appName")}</span>
         </div>
 
-        <nav className="topbar-navigation" aria-label={t("appName")}>
+        <nav
+          ref={navigationRef}
+          className="topbar-navigation"
+          aria-label={t("appName")}
+        >
           {navigation.map(({ id, icon: Icon }) => (
             <button
               className="topbar-link"
