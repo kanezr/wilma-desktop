@@ -1,6 +1,6 @@
 [package]
 name = "wilma-desktop"
-version = "1.2.1"
+version = "1.3.0"
 description = "Native desktop shell for Wilma"
 edition = "2021"
 license = "MPL-2.0"
@@ -26,6 +26,7 @@ tauri-plugin-autostart = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-notification = "2"
+tauri-plugin-single-instance = "2"
 time = { version = "0.3", features = ["local-offset"] }
 rusqlite = { version = "0.43.0", features = ["bundled"] }
 reqwest = { version = "0.13", features = ["stream"] }

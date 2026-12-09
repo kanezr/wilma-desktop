@@ -153,6 +153,10 @@ export const swedish = {
   browserPreviewData: "Logga in i skrivbordsprogrammet för att läsa skolans sammanfattningar.",
   messages: {
     folders: "Mappar",
+    starredFolder: "Stjärnmärkta",
+    emptyStarred: "Det finns inga stjärnmärkta meddelanden ännu.",
+    starredPartial:
+      "Det gick inte att kontrollera stjärnmärkta meddelanden i mapparna {{folders}}. Listan kan vara ofullständig.",
     inbox: "Inkorg",
     archive: "Arkiv",
     outbox: "Skickat",
@@ -202,6 +206,17 @@ export const swedish = {
     linkOpenFailed: "Det gick inte att öppna länken.",
     listError: "Det gick inte att läsa in meddelandena.",
     backToList: "Tillbaka till meddelanden",
+    localAnnotations:
+      "Stjärnor och etiketter sparas bara på den här datorn. De ändrar inte Wilma.",
+    starMessage: "Stjärnmärk meddelandet",
+    unstarMessage: "Ta bort stjärnan",
+    starred: "Stjärnmärkt",
+    labels: "Etiketter",
+    addLabel: "Lägg till etikett",
+    labelPlaceholder: "Lägg till en etikett",
+    removeLabel: "Ta bort etiketten {{label}}",
+    annotationsError:
+      "Det gick inte att läsa in eller spara lokala stjärnor och etiketter på den här datorn.",
   },
   schedule: {
     loading: "Läser in schemat…",
@@ -292,6 +307,28 @@ export const swedish = {
     noLessonNumber: "Inget lektionsnummer",
     noCourse: "Ingen kurs",
     noFilteredMarks: "Inga markeringar matchar filtren.",
+    warningsEyebrow: "Anpassa gränserna",
+    warningsTitle: "Frånvarovarningar",
+    warningsDescription:
+      "Välj vilka närvaromarkeringar som ska räknas som frånvaro och ange en gräns för varje kurs. Antalet följer det valda datumintervallet. Inställningarna sparas bara på den här datorn.",
+    absenceTypes: "Närvaromarkeringar som räknas som frånvaro",
+    warningNoTypes: "Det finns inga typer av närvaromarkeringar i det här intervallet.",
+    warningSelectTypes:
+      "Välj minst en markeringstyp och ange kursgränser i tabellen nedan.",
+    warningBuffer: "Varna så här många markeringar före gränsen",
+    warningBufferHelp:
+      "Det här styr när du får en varning, inte ditt aktuella antal: 0 varnar vid gränsen och 1 en markering före den. Se det aktuella antalet under Räknad frånvaro i kurstabellen nedan och ange en gräns där för att aktivera en varning.",
+    courseLimit: "Frånvarogräns",
+    countedAbsences: "Räknad frånvaro",
+    courseLimitFor: "Frånvarogräns för {{course}}",
+    noLimit: "Ingen gräns",
+    warningSettingsError: "Det gick inte att läsa in eller spara varningsinställningarna lokalt.",
+    warningInputError:
+      "Ange ett positivt heltal för kursgränsen och noll eller högre för varningsavståndet.",
+    approachingLimit:
+      "{{course}}: {{count}} / {{limit}} frånvaromarkeringar; gränsen närmar sig.",
+    reachedLimit: "{{course}}: frånvarogränsen har nåtts ({{count}} / {{limit}}).",
+    exceededLimit: "{{course}}: frånvarogränsen har överskridits ({{count}} / {{limit}}).",
   },
   schoolData: {
     loading: "Läser in skoluppgifter…",

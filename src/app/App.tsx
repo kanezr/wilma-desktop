@@ -43,6 +43,7 @@ import {
   setNativeRole,
 } from "../lib/tauri";
 import { clearRemovedAttendanceStorage } from "../lib/attendanceStorage";
+import { clearRemovedMessageAnnotations } from "../lib/messageAnnotations";
 import type {
   AccountsResponse,
   Language,
@@ -275,9 +276,17 @@ export default function App() {
               );
             } catch (error) {
               console.error(
-                "Could not clear removed-account attendance tracking data.",
+                "Could not clear removed-account attendance data.",
                 error,
               );
+            }
+            try {
+              clearRemovedMessageAnnotations(
+                window.localStorage,
+                response.accounts.map((account) => account.id),
+              );
+            } catch (error) {
+              console.error("Could not clear removed-account message annotations.", error);
             }
             updateAccounts(response);
             if (!response.noticeAcknowledged) {
@@ -326,9 +335,17 @@ export default function App() {
           );
         } catch (error) {
           console.error(
-            "Could not clear removed-account attendance tracking data.",
+            "Could not clear removed-account attendance data.",
             error,
           );
+        }
+        try {
+          clearRemovedMessageAnnotations(
+            window.localStorage,
+            response.accounts.map((account) => account.id),
+          );
+        } catch (error) {
+          console.error("Could not clear removed-account message annotations.", error);
         }
         updateAccounts(response);
         setVersion(appVersion);

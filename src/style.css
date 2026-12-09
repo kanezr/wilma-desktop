@@ -2150,6 +2150,10 @@ p {
 
 .message-folder-button:focus-visible,
 .message-list-item:focus-visible,
+.message-star-button:focus-visible,
+.message-tool-button:focus-visible,
+.message-label-form input:focus-visible,
+.message-annotation-labels button:focus-visible,
 .message-back-button:focus-visible,
 .message-markdown a:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--accent) 62%, white);
@@ -2236,16 +2240,22 @@ p {
   width: 100%;
 }
 
-.message-list-item {
+.message-list-entry {
   position: absolute;
   right: 0;
   left: 0;
+}
+
+.message-list-item {
+  position: relative;
   display: flex;
   width: 100%;
+  height: 100%;
+  min-width: 0;
   flex-direction: column;
   justify-content: center;
   gap: 7px;
-  padding: 12px 15px;
+  padding: 12px 44px 12px 15px;
   overflow: hidden;
   border: 0;
   border-bottom: 1px solid var(--border);
@@ -2272,6 +2282,154 @@ p {
 
 .message-list-item strong {
   font-size: 0.9rem;
+}
+
+.message-star-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--textMuted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.message-star-button:hover,
+.message-star-button.is-starred,
+.message-tool-button.is-starred {
+  color: #b7791f;
+  background: color-mix(in srgb, #f6c453 18%, var(--surface));
+}
+
+.message-star-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.message-list-labels,
+.message-annotation-labels {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.message-list-labels {
+  max-height: 20px;
+  overflow: hidden;
+}
+
+.message-label-chip {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border));
+  border-radius: 999px;
+  color: var(--accentStrong);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  font-size: 0.68rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.message-annotation-labels .message-label-chip {
+  padding-right: 3px;
+}
+
+.message-annotation-labels button {
+  display: inline-grid;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.message-annotation-labels button:hover {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.message-annotations {
+  display: grid;
+  gap: 9px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surfaceRaised) 55%, transparent);
+}
+
+.message-annotations-note {
+  margin: 0;
+  color: var(--textMuted);
+  font-size: 0.75rem;
+}
+
+.message-annotation-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.message-label-form {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 260px;
+  gap: 6px;
+}
+
+.message-label-form input {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.message-label-form input:focus {
+  border-color: var(--accent);
+}
+
+.message-label-form .message-tool-button:disabled,
+.message-annotation-labels button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.message-annotation-error {
+  margin: 0;
+  color: var(--danger, #b42318);
+  font-size: 0.78rem;
+}
+
+.message-list-warning {
+  margin: 8px 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--textMuted);
+  background: color-mix(in srgb, var(--surfaceRaised) 70%, transparent);
+  font-size: 0.75rem;
 }
 
 .message-row-topline {
@@ -2396,6 +2554,11 @@ p {
 .message-search-navigation button:hover {
   color: var(--accentStrong);
   background: var(--surfaceRaised);
+}
+
+.message-tool-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .message-search-count {
@@ -3389,6 +3552,118 @@ p {
   color: var(--accentStrong);
   font-size: 0.72rem;
   font-weight: 800;
+}
+
+.absence-warning-card {
+  display: grid;
+  gap: 12px;
+}
+
+.absence-warning-card .attendance-section-heading {
+  margin-bottom: 0;
+}
+
+.absence-warning-description,
+.absence-warning-help {
+  margin: 0;
+  color: var(--textMuted);
+  font-size: 0.78rem;
+}
+
+.absence-warning-type-setting h3 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+.absence-warning-type-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 7px;
+}
+
+.absence-warning-type-option {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--textMuted);
+  background: color-mix(in srgb, var(--surfaceRaised) 55%, transparent);
+  font-size: 0.76rem;
+}
+
+.absence-warning-type-option input {
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+}
+
+.absence-warning-type-option > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.absence-warning-buffer {
+  width: min(100%, 280px);
+  display: grid;
+  gap: 5px;
+  color: var(--textMuted);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.absence-warning-buffer input,
+.attendance-course-limit {
+  min-height: 36px;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text);
+  background: var(--surfaceRaised);
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.attendance-course-limit {
+  width: 88px;
+  min-height: 32px;
+}
+
+.absence-warning-buffer input:focus,
+.attendance-course-limit:focus {
+  border-color: var(--accent);
+  outline: 3px solid color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.absence-warning-list {
+  display: grid;
+  gap: 7px;
+}
+
+.absence-warning-item {
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, #d49a27 42%, var(--border));
+  border-left: 4px solid #d49a27;
+  border-radius: 9px;
+  color: var(--text);
+  background: color-mix(in srgb, #f6c453 12%, var(--surface));
+  font-size: 0.8rem;
+}
+
+.absence-warning-item.is-reached,
+.absence-warning-item.is-exceeded {
+  border-color: color-mix(in srgb, #c2413b 42%, var(--border));
+  border-left-color: #c2413b;
+  background: color-mix(in srgb, #e2534c 10%, var(--surface));
+}
+
+.attendance-error-message {
+  margin: 0;
+  color: var(--danger, #b42318);
+  font-size: 0.78rem;
 }
 
 .attendance-card {

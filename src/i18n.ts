@@ -174,6 +174,10 @@ void i18n.use(initReactI18next).init({
         browserPreviewData: "Sign in from the desktop app to load your school summaries.",
         messages: {
           folders: "Folders",
+          starredFolder: "Starred",
+          emptyStarred: "No starred messages yet.",
+          starredPartial:
+            "Could not check {{folders}} for starred messages. The list may be incomplete.",
           inbox: "Inbox",
           archive: "Archive",
           outbox: "Sent",
@@ -223,6 +227,17 @@ void i18n.use(initReactI18next).init({
           linkOpenFailed: "The link could not be opened.",
           listError: "Messages could not be loaded.",
           backToList: "Back to messages",
+          localAnnotations:
+            "Stars and labels are stored only on this computer. They do not change Wilma.",
+          starMessage: "Star message",
+          unstarMessage: "Remove star",
+          starred: "Starred",
+          labels: "Labels",
+          addLabel: "Add label",
+          labelPlaceholder: "Add a label",
+          removeLabel: "Remove label {{label}}",
+          annotationsError:
+            "Local message stars and labels could not be loaded or saved on this computer.",
         },
         schedule: {
           loading: "Loading your schedule…",
@@ -313,6 +328,28 @@ void i18n.use(initReactI18next).init({
           noLessonNumber: "No lesson number",
           noCourse: "No course",
           noFilteredMarks: "No marks match these filters.",
+          warningsEyebrow: "Set your own thresholds",
+          warningsTitle: "Absence warnings",
+          warningsDescription:
+            "Choose which attendance marks count as absences, then set a limit for each course. Counts follow the selected date range. These settings are stored only on this computer.",
+          absenceTypes: "Attendance marks to count as absences",
+          warningNoTypes: "No attendance mark types are available in this range.",
+          warningSelectTypes:
+            "Select at least one mark type, then set course limits in the table below.",
+          warningBuffer: "Warn this many marks before the limit",
+          warningBufferHelp:
+            "This controls when to warn, not your current count: 0 warns at the limit; 1 warns one mark before it. See your current count under Counted absences in the courses table below, and set a limit there to enable a warning.",
+          courseLimit: "Absence limit",
+          countedAbsences: "Counted absences",
+          courseLimitFor: "Absence limit for {{course}}",
+          noLimit: "No limit",
+          warningSettingsError: "Warning settings could not be loaded or saved locally.",
+          warningInputError:
+            "Enter a whole number above zero for a course limit and zero or more for warning distance.",
+          approachingLimit:
+            "{{course}}: {{count}} / {{limit}} counted absences; approaching your limit.",
+          reachedLimit: "{{course}}: absence limit reached ({{count}} / {{limit}}).",
+          exceededLimit: "{{course}}: absence limit exceeded ({{count}} / {{limit}}).",
         },
         schoolData: {
           loading: "Loading school data…",
@@ -684,6 +721,10 @@ void i18n.use(initReactI18next).init({
         browserPreviewData: "Kirjaudu työpöytäsovelluksessa nähdäksesi koulun yhteenvedot.",
         messages: {
           folders: "Kansiot",
+          starredFolder: "Tähdellä merkityt",
+          emptyStarred: "Tähdellä merkittyjä viestejä ei vielä ole.",
+          starredPartial:
+            "Tähdellä merkittyjä viestejä ei voitu tarkistaa kansioista {{folders}}. Lista voi olla puutteellinen.",
           inbox: "Saapuneet",
           archive: "Arkisto",
           outbox: "Lähetetyt",
@@ -733,6 +774,17 @@ void i18n.use(initReactI18next).init({
           linkOpenFailed: "Linkin avaaminen epäonnistui.",
           listError: "Viestien lataaminen epäonnistui.",
           backToList: "Takaisin viesteihin",
+          localAnnotations:
+            "Tähdet ja tunnisteet tallennetaan vain tälle tietokoneelle. Ne eivät muuta Wilmaa.",
+          starMessage: "Merkitse viesti tähdellä",
+          unstarMessage: "Poista tähti",
+          starred: "Tähdellä merkitty",
+          labels: "Tunnisteet",
+          addLabel: "Lisää tunniste",
+          labelPlaceholder: "Lisää tunniste",
+          removeLabel: "Poista tunniste {{label}}",
+          annotationsError:
+            "Viestien paikallisia tähtiä ja tunnisteita ei voitu ladata tai tallentaa tälle tietokoneelle.",
         },
         schedule: {
           loading: "Ladataan lukujärjestystä…",
@@ -823,6 +875,28 @@ void i18n.use(initReactI18next).init({
           noLessonNumber: "Ei oppituntinumeroa",
           noCourse: "Ei kurssia",
           noFilteredMarks: "Suodattimilla ei löytynyt merkintöjä.",
+          warningsEyebrow: "Määritä itse",
+          warningsTitle: "Poissaolovaroitukset",
+          warningsDescription:
+            "Valitse poissaoloiksi laskettavat läsnäolomerkinnät ja aseta kurssikohtainen raja. Laskenta käyttää valittua ajanjaksoa. Asetukset tallennetaan vain tälle tietokoneelle.",
+          absenceTypes: "Poissaoloiksi laskettavat merkinnät",
+          warningNoTypes: "Tällä ajanjaksolla ei ole läsnäolomerkintöjen tyyppejä.",
+          warningSelectTypes:
+            "Valitse vähintään yksi merkintätyyppi ja aseta kurssirajat alla olevasta taulukosta.",
+          warningBuffer: "Varoita näin monta merkintää ennen rajaa",
+          warningBufferHelp:
+            "Tämä asetus määrittää varoituksen ajankohdan, ei poissaolojen määrää: 0 varoittaa rajan kohdalla ja 1 yhtä merkintää ennen rajaa. Nykyinen määrä näkyy alla olevan kurssitaulukon Poissaoloiksi lasketut -sarakkeessa. Aseta taulukossa kurssille raja, jotta saat siitä varoituksen.",
+          courseLimit: "Poissaoloraja",
+          countedAbsences: "Poissaoloiksi lasketut",
+          courseLimitFor: "Kurssin {{course}} poissaoloraja",
+          noLimit: "Ei rajaa",
+          warningSettingsError: "Varoitusasetusten lataaminen tai tallentaminen epäonnistui.",
+          warningInputError:
+            "Anna kurssirajaksi positiivinen kokonaisluku ja varoitusetäisyydeksi nolla tai suurempi kokonaisluku.",
+          approachingLimit:
+            "{{course}}: {{count}} / {{limit}} poissaoloksi laskettavaa merkintää; raja lähestyy.",
+          reachedLimit: "{{course}}: poissaoloraja saavutettu ({{count}} / {{limit}}).",
+          exceededLimit: "{{course}}: poissaoloraja ylitetty ({{count}} / {{limit}}).",
         },
         schoolData: {
           loading: "Ladataan koulutietoja…",

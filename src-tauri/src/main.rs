@@ -22,6 +22,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         tauri_plugin_window_state::StateFlags::all()
     };
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            accounts::show_main_window(app);
+        }))
         .plugin(
             tauri_plugin_window_state::Builder::default()
                 .with_state_flags(window_state_flags)

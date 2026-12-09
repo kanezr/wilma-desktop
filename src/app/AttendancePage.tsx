@@ -12,7 +12,14 @@ import {
   getNativeAttendance,
   isDesktopApp,
 } from "../lib/tauri";
-import { attendanceSeenStorageKey } from "../lib/attendanceStorage";
+import {
+  attendanceSeenStorageKey,
+  defaultAttendanceWarningSettings,
+  loadAttendanceWarningSettings,
+  saveAttendanceWarningSettings,
+} from "../lib/attendanceStorage";
+import type { AttendanceWarningSettings } from "../lib/attendanceStorage";
+import { countAbsencesByCourse } from "../lib/attendanceWarnings";
 import type {
   AttendanceRangeName,
   AttendanceRangeRequest,
@@ -205,10 +212,50 @@ export function AttendancePage({ accountId }: { accountId: string | null }) {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
+  const [warningSettings, setWarningSettings] = useState<AttendanceWarningSettings>({
+    ...defaultAttendanceWarningSettings,
+  });
+  const [warningSettingsAccountId, setWarningSettingsAccountId] = useState<string | null>(null);
+  const [warningSettingsError, setWarningSettingsError] = useState(false);
+  const [warningLimitInputError, setWarningLimitInputError] = useState(false);
+  const [warningLimitDrafts, setWarningLimitDrafts] = useState<Record<string, string>>({});
+  const [warningBufferDraft, setWarningBufferDraft] = useState(
+    String(defaultAttendanceWarningSettings.warningBuffer),
+  );
+  const warningSettingsReady =
+    accountId !== null && warningSettingsAccountId === accountId;
 
   useEffect(() => {
     setNewMarkKeys(new Set());
     setTrackingUnavailable(false);
+  }, [accountId]);
+
+  useEffect(() => {
+    setWarningSettings({ ...defaultAttendanceWarningSettings });
+    setWarningSettingsAccountId(null);
+    setWarningSettingsError(false);
+    setWarningLimitInputError(false);
+    setWarningLimitDrafts({});
+    setWarningBufferDraft(String(defaultAttendanceWarningSettings.warningBuffer));
+    if (!accountId) return;
+
+    try {
+      const loaded = loadAttendanceWarningSettings(window.localStorage, accountId);
+      setWarningSettings(loaded);
+      setWarningLimitDrafts(
+        Object.fromEntries(
+          Object.entries(loaded.courseLimits).map(([course, limit]) => [
+            course,
+            String(limit),
+          ]),
+        ),
+      );
+      setWarningBufferDraft(String(loaded.warningBuffer));
+      setWarningSettingsAccountId(accountId);
+    } catch (reason) {
+      console.error("Could not load local attendance warning settings.", reason);
+      setWarningSettingsError(true);
+    }
   }, [accountId]);
 
   useEffect(() => {
@@ -289,7 +336,7 @@ export function AttendancePage({ accountId }: { accountId: string | null }) {
   const courseRows = useMemo(() => {
     const byCourse = new Map<string, Map<number, number>>();
     for (const mark of report?.marks ?? []) {
-      const course = mark.course || t("attendance.noCourse");
+      const course = mark.course?.trim() || t("attendance.noCourse");
       const counts = byCourse.get(course) ?? new Map<number, number>();
       counts.set(mark.mark_type.id, (counts.get(mark.mark_type.id) ?? 0) + 1);
       byCourse.set(course, counts);
@@ -303,11 +350,101 @@ export function AttendancePage({ accountId }: { accountId: string | null }) {
       .sort((a, b) => a.course.localeCompare(b.course));
   }, [report, t]);
 
+  const absenceCounts = useMemo(
+    () =>
+      countAbsencesByCourse(
+        report?.marks ?? [],
+        warningSettings.absenceTypeIds,
+        t("attendance.noCourse"),
+      ),
+    [report, t, warningSettings.absenceTypeIds],
+  );
+
+  const absenceWarnings = useMemo(() => {
+    if (!warningSettingsReady) return [];
+    return courseRows.flatMap((row) => {
+      const limit = warningSettings.courseLimits[row.course];
+      if (!limit || row.course === t("attendance.noCourse")) return [];
+      const count = absenceCounts.get(row.course) ?? 0;
+      const warningThreshold = Math.max(1, limit - warningSettings.warningBuffer);
+      if (count < warningThreshold) return [];
+      return [{
+        course: row.course,
+        count,
+        limit,
+        status: count > limit ? "exceeded" : count === limit ? "reached" : "approaching",
+      }];
+    });
+  }, [absenceCounts, courseRows, t, warningSettings, warningSettingsReady]);
+
   const formatDate = useCallback(
     (value: string, options: Intl.DateTimeFormatOptions) =>
       new Intl.DateTimeFormat(i18n.language, options).format(dateFromKey(value)),
     [i18n.language],
   );
+
+  const persistWarningSettings = (next: AttendanceWarningSettings) => {
+    if (!accountId || !warningSettingsReady) return false;
+    try {
+      saveAttendanceWarningSettings(window.localStorage, accountId, next);
+      setWarningSettings(next);
+      setWarningSettingsError(false);
+      return true;
+    } catch (reason) {
+      console.error("Could not save local attendance warning settings.", reason);
+      setWarningSettingsError(true);
+      return false;
+    }
+  };
+
+  const toggleAbsenceType = (typeId: number, checked: boolean) => {
+    const absenceTypeIds = new Set(warningSettings.absenceTypeIds);
+    if (checked) absenceTypeIds.add(typeId);
+    else absenceTypeIds.delete(typeId);
+    persistWarningSettings({
+      ...warningSettings,
+      absenceTypeIds: [...absenceTypeIds],
+    });
+  };
+
+  const commitWarningBuffer = () => {
+    const value = Number(warningBufferDraft);
+    if (!/^\d+$/.test(warningBufferDraft) || !Number.isSafeInteger(value)) {
+      setWarningLimitInputError(true);
+      setWarningBufferDraft(String(warningSettings.warningBuffer));
+      return;
+    }
+    setWarningLimitInputError(false);
+    persistWarningSettings({ ...warningSettings, warningBuffer: value });
+  };
+
+  const commitCourseLimit = (course: string) => {
+    const draft = warningLimitDrafts[course] ?? "";
+    if (!draft.trim()) {
+      const courseLimits = { ...warningSettings.courseLimits };
+      delete courseLimits[course];
+      if (persistWarningSettings({ ...warningSettings, courseLimits })) {
+        setWarningLimitDrafts((current) => ({ ...current, [course]: "" }));
+      }
+      return;
+    }
+
+    const value = Number(draft);
+    if (!/^\d+$/.test(draft) || !Number.isSafeInteger(value) || value <= 0) {
+      setWarningLimitInputError(true);
+      setWarningLimitDrafts((current) => ({
+        ...current,
+        [course]: String(warningSettings.courseLimits[course] ?? ""),
+      }));
+      return;
+    }
+
+    setWarningLimitInputError(false);
+    const courseLimits = { ...warningSettings.courseLimits, [course]: value };
+    if (persistWarningSettings({ ...warningSettings, courseLimits })) {
+      setWarningLimitDrafts((current) => ({ ...current, [course]: String(value) }));
+    }
+  };
 
   const chooseRange = (value: AttendanceRangeChoice) => {
     setRangeChoice(value);
@@ -471,6 +608,81 @@ export function AttendancePage({ accountId }: { accountId: string | null }) {
             )}
           </section>
 
+          <section className="attendance-card absence-warning-card">
+            <div className="attendance-section-heading">
+              <div>
+                <p className="eyebrow">{t("attendance.warningsEyebrow")}</p>
+                <h2>{t("attendance.warningsTitle")}</h2>
+              </div>
+            </div>
+            <p className="absence-warning-description">
+              {t("attendance.warningsDescription")}
+            </p>
+            <div className="absence-warning-type-setting">
+              <h3>{t("attendance.absenceTypes")}</h3>
+              {types.length ? (
+                <div className="absence-warning-type-list">
+                  {types.map((type) => (
+                    <label className="absence-warning-type-option" key={type.id}>
+                      <input
+                        type="checkbox"
+                        checked={warningSettings.absenceTypeIds.includes(type.id)}
+                        disabled={!warningSettingsReady}
+                        onChange={(event) => toggleAbsenceType(type.id, event.target.checked)}
+                      />
+                      <span className="attendance-type-code">{type.code || "—"}</span>
+                      <span>{type.description || t("attendance.unknownMark")}</span>
+                    </label>
+                  ))}
+                </div>
+              ) : (
+                <p className="attendance-empty-text">{t("attendance.warningNoTypes")}</p>
+              )}
+            </div>
+            <label className="absence-warning-buffer">
+              <span>{t("attendance.warningBuffer")}</span>
+              <input
+                type="number"
+                min="0"
+                step="1"
+                value={warningBufferDraft}
+                disabled={!warningSettingsReady}
+                onChange={(event) => setWarningBufferDraft(event.target.value)}
+                onBlur={commitWarningBuffer}
+              />
+            </label>
+            <p className="absence-warning-help">{t("attendance.warningBufferHelp")}</p>
+            {warningSettings.absenceTypeIds.length === 0 ? (
+              <p className="attendance-note">{t("attendance.warningSelectTypes")}</p>
+            ) : null}
+            {warningSettingsError ? (
+              <p className="attendance-error-message" role="alert">
+                {t("attendance.warningSettingsError")}
+              </p>
+            ) : null}
+            {warningLimitInputError ? (
+              <p className="attendance-error-message" role="alert">
+                {t("attendance.warningInputError")}
+              </p>
+            ) : null}
+            {absenceWarnings.length ? (
+              <div className="absence-warning-list" aria-live="polite">
+                {absenceWarnings.map((warning) => (
+                  <article
+                    className={`absence-warning-item is-${warning.status}`}
+                    key={warning.course}
+                  >
+                    {t(`attendance.${warning.status}Limit`, {
+                      course: warning.course,
+                      count: warning.count,
+                      limit: warning.limit,
+                    })}
+                  </article>
+                ))}
+              </div>
+            ) : null}
+          </section>
+
           <section className="attendance-card">
             <div className="attendance-section-heading">
               <div>
@@ -563,6 +775,8 @@ export function AttendancePage({ accountId }: { accountId: string | null }) {
                     <tr>
                       <th scope="col">{t("attendance.course")}</th>
                       <th scope="col">{t("attendance.totalMarks")}</th>
+                      <th scope="col">{t("attendance.countedAbsences")}</th>
+                      <th scope="col">{t("attendance.courseLimit")}</th>
                       {types.map((type) => (
                         <th scope="col" key={type.id} title={type.description}>
                           <span className="attendance-table-type" style={markStyle(type.color)}>{type.code}</span>
@@ -575,6 +789,33 @@ export function AttendancePage({ accountId }: { accountId: string | null }) {
                       <tr key={row.course}>
                         <th scope="row">{row.course}</th>
                         <td>{row.total}</td>
+                        <td>{absenceCounts.get(row.course) ?? 0}</td>
+                        <td>
+                          {row.course !== t("attendance.noCourse") ? (
+                            <input
+                              className="attendance-course-limit"
+                              type="number"
+                              min="1"
+                              step="1"
+                              aria-label={t("attendance.courseLimitFor", { course: row.course })}
+                              placeholder={t("attendance.noLimit")}
+                              value={
+                                warningLimitDrafts[row.course] ??
+                                String(warningSettings.courseLimits[row.course] ?? "")
+                              }
+                              disabled={!warningSettingsReady}
+                              onChange={(event) => {
+                                setWarningLimitDrafts((current) => ({
+                                  ...current,
+                                  [row.course]: event.target.value,
+                                }));
+                              }}
+                              onBlur={() => commitCourseLimit(row.course)}
+                            />
+                          ) : (
+                            <span className="attendance-cell-percent">—</span>
+                          )}
+                        </td>
                         {types.map((type) => {
                           const count = row.counts.get(type.id) ?? 0;
                           const percentage = row.total ? Math.round((count / row.total) * 100) : 0;

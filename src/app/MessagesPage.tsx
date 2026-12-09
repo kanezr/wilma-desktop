@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { FormEvent, ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -14,9 +14,15 @@ import {
   RefreshCw,
   Search,
   Send,
+  Star,
   Trash2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import {
+  loadMessageAnnotations,
+  saveMessageAnnotations,
+} from "../lib/messageAnnotations";
+import type { LocalMessageAnnotation } from "../lib/messageAnnotations";
 import {
   getNativeMessage,
   getNativeMessages,
@@ -25,10 +31,22 @@ import {
 import type {
   WilmaMessage,
   WilmaMessageFolder,
+  WilmaMessageList,
   WilmaPrintableMessage,
 } from "../lib/tauri";
 
-const folders: { id: WilmaMessageFolder; icon: typeof Inbox }[] = [
+type MessageViewFolder = WilmaMessageFolder | "starred";
+
+const remoteFolders: WilmaMessageFolder[] = [
+  "inbox",
+  "archive",
+  "outbox",
+  "drafts",
+  "appointments",
+];
+
+const folders: { id: MessageViewFolder; icon: typeof Inbox }[] = [
+  { id: "starred", icon: Star },
   { id: "inbox", icon: Inbox },
   { id: "archive", icon: Trash2 },
   { id: "outbox", icon: Send },
@@ -36,8 +54,9 @@ const folders: { id: WilmaMessageFolder; icon: typeof Inbox }[] = [
   { id: "appointments", icon: ExternalLink },
 ];
 
-const ROW_HEIGHT = 104;
+const ROW_HEIGHT = 128;
 const OVERSCAN_ROWS = 4;
+const EMPTY_ANNOTATION: LocalMessageAnnotation = { starred: false, labels: [] };
 
 function safeTarget(href: string | undefined, schoolUrl: string | null): string | null {
   if (!href || !schoolUrl) return null;
@@ -67,6 +86,12 @@ function formatDate(value: string | null, language: string): string {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(parsed);
+}
+
+function messageTimestampValue(value: string | null): number {
+  if (!value) return 0;
+  const timestamp = new Date(value.replace(" ", "T")).getTime();
+  return Number.isNaN(timestamp) ? 0 : timestamp;
 }
 
 function diagnosticErrorText(error: unknown, depth = 0): string {
@@ -150,11 +175,14 @@ export function MessagesPage({
   onReadNoticeSeen: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const [folder, setFolder] = useState<WilmaMessageFolder>("inbox");
+  const [folder, setFolder] = useState<MessageViewFolder>("inbox");
   const [messages, setMessages] = useState<WilmaMessage[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [content, setContent] = useState<WilmaPrintableMessage | null>(null);
   const [listError, setListError] = useState(false);
+  const [listErrorCause, setListErrorCause] = useState<unknown>(null);
+  const [listErrorSource, setListErrorSource] = useState<WilmaMessageFolder | null>(null);
+  const [listPartialErrorFolders, setListPartialErrorFolders] = useState<WilmaMessageFolder[]>([]);
   const [contentError, setContentError] = useState<unknown>(null);
   const [listLoading, setListLoading] = useState(false);
   const [contentLoading, setContentLoading] = useState(false);
@@ -170,23 +198,96 @@ export function MessagesPage({
   const [messageSearch, setMessageSearch] = useState("");
   const [searchMatchIndex, setSearchMatchIndex] = useState(0);
   const [mobileShowingReader, setMobileShowingReader] = useState(false);
+  const [annotations, setAnnotations] = useState<Record<string, LocalMessageAnnotation>>({});
+  const [annotationsReady, setAnnotationsReady] = useState(false);
+  const [annotationError, setAnnotationError] = useState(false);
+  const [labelDraft, setLabelDraft] = useState("");
   const listRequest = useRef(0);
   const bodyRequest = useRef(0);
   const listViewport = useRef<HTMLDivElement>(null);
   const markdownContent = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setAnnotations({});
+    setAnnotationsReady(false);
+    setAnnotationError(false);
+    setLabelDraft("");
+    if (!accountId) return;
+
+    try {
+      setAnnotations(loadMessageAnnotations(window.localStorage, accountId));
+      setAnnotationsReady(true);
+    } catch (error) {
+      console.error("Could not load local message annotations.", error);
+      setAnnotationError(true);
+    }
+  }, [accountId]);
 
   const loadList = useCallback(async () => {
     if (!accountId || !isDesktopApp()) return;
     const request = ++listRequest.current;
     setListLoading(true);
     setListError(false);
+    setListErrorCause(null);
+    setListErrorSource(null);
+    setListPartialErrorFolders([]);
     try {
-      const result = await getNativeMessages(accountId, folder === "inbox", folder);
-      if (request === listRequest.current) {
-        setMessages(result.messages);
+      const requestedFolders =
+        folder === "starred" ? remoteFolders : [folder];
+      const results: WilmaMessageList[] = [];
+      const failedFolders: WilmaMessageFolder[] = [];
+      let firstFailure: unknown = null;
+      let firstFailureFolder: WilmaMessageFolder | null = null;
+      let hasFailure = false;
+      for (const requestedFolder of requestedFolders) {
+        try {
+          results.push(
+            await getNativeMessages(
+              accountId,
+              folder === "inbox" && requestedFolder === "inbox",
+              requestedFolder,
+            ),
+          );
+        } catch (error) {
+          if (folder !== "starred") throw error;
+          failedFolders.push(requestedFolder);
+          if (!hasFailure) {
+            firstFailure = error;
+            firstFailureFolder = requestedFolder;
+            hasFailure = true;
+          }
+        }
       }
-    } catch {
-      if (request === listRequest.current) setListError(true);
+      if (folder === "starred" && results.length === 0) {
+        if (request === listRequest.current) {
+          setListError(true);
+          setListErrorCause(firstFailure);
+          setListErrorSource(firstFailureFolder);
+        }
+        return;
+      }
+      const uniqueMessages = new Map<number, WilmaMessage>();
+      for (const result of results) {
+        for (const message of result.messages) {
+          uniqueMessages.set(message.Id, message);
+        }
+      }
+      const loadedMessages = [...uniqueMessages.values()].sort((left, right) => {
+        return (
+          messageTimestampValue(right.TimeStamp) -
+          messageTimestampValue(left.TimeStamp)
+        );
+      });
+      if (request === listRequest.current) {
+        setMessages(loadedMessages);
+        setListPartialErrorFolders(failedFolders);
+      }
+    } catch (error) {
+      if (request === listRequest.current) {
+        setListError(true);
+        setListErrorCause(error);
+        setListErrorSource(null);
+      }
     } finally {
       if (request === listRequest.current) setListLoading(false);
     }
@@ -267,15 +368,25 @@ export function MessagesPage({
 
   const filteredMessages = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase(i18n.language);
-    if (!normalized) return messages;
-    return messages.filter((message) =>
-      [
+    const folderMessages =
+      folder === "starred"
+        ? messages.filter((message) => annotations[String(message.Id)]?.starred)
+        : messages;
+    if (!normalized) return folderMessages;
+    return folderMessages.filter((message) => {
+      const fields = [
         message.Subject,
         message.Sender,
         message.CachedPreview ?? "",
-      ].some((value) => value.toLocaleLowerCase(i18n.language).includes(normalized)),
-    );
-  }, [i18n.language, messages, query]);
+        ...(folder === "starred"
+          ? annotations[String(message.Id)]?.labels ?? []
+          : []),
+      ];
+      return fields.some((value) =>
+        value.toLocaleLowerCase(i18n.language).includes(normalized),
+      );
+    });
+  }, [annotations, folder, i18n.language, messages, query]);
 
   const startIndex = Math.max(
     0,
@@ -285,6 +396,51 @@ export function MessagesPage({
     Math.ceil(viewportHeight / ROW_HEIGHT) + OVERSCAN_ROWS * 2;
   const visibleMessages = filteredMessages.slice(startIndex, startIndex + visibleCount);
   const selectedMessage = messages.find((message) => message.Id === selectedId) ?? null;
+  const selectedAnnotation = selectedMessage
+    ? annotations[String(selectedMessage.Id)] ?? EMPTY_ANNOTATION
+    : EMPTY_ANNOTATION;
+  const updateAnnotation = (
+    messageId: number,
+    annotation: LocalMessageAnnotation,
+  ) => {
+    if (!accountId || !annotationsReady) return;
+    const next = { ...annotations, [String(messageId)]: annotation };
+    try {
+      saveMessageAnnotations(window.localStorage, accountId, next);
+      setAnnotations(next);
+      setAnnotationError(false);
+    } catch (error) {
+      console.error("Could not save local message annotations.", error);
+      setAnnotationError(true);
+    }
+  };
+  const toggleStar = (messageId: number) => {
+    const current = annotations[String(messageId)] ?? EMPTY_ANNOTATION;
+    updateAnnotation(messageId, { ...current, starred: !current.starred });
+  };
+  const addLabel = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!selectedMessage) return;
+    const label = labelDraft.trim();
+    if (!label) return;
+    const duplicate = selectedAnnotation.labels.some(
+      (existing) => existing.toLocaleLowerCase(i18n.language) === label.toLocaleLowerCase(i18n.language),
+    );
+    if (!duplicate) {
+      updateAnnotation(selectedMessage.Id, {
+        ...selectedAnnotation,
+        labels: [...selectedAnnotation.labels, label],
+      });
+    }
+    setLabelDraft("");
+  };
+  const removeLabel = (labelToRemove: string) => {
+    if (!selectedMessage) return;
+    updateAnnotation(selectedMessage.Id, {
+      ...selectedAnnotation,
+      labels: selectedAnnotation.labels.filter((label) => label !== labelToRemove),
+    });
+  };
   const allMessageMarkdown = content
     ? [content.markdown, ...content.replies.map((reply) => reply.markdown)].join("\n")
     : "";
@@ -306,11 +462,17 @@ export function MessagesPage({
 
   const copyDiagnostics = async () => {
     const message = contentError ? t("messages.loadError") : t("messages.listError");
-    const cause = contentError ? diagnosticCause(contentError) : "message list request failed";
+    const cause = contentError
+      ? diagnosticCause(contentError)
+      : listErrorCause
+        ? diagnosticCause(listErrorCause)
+        : "message list request failed";
     const diagnostics = [
       "Wilma Desktop message reader diagnostics",
-      "Diagnostic version: 2",
+      "Diagnostic version: 3",
       `Operation: ${message}`,
+      `Folder: ${folder}`,
+      ...(listErrorSource ? [`Source folder: ${listErrorSource}`] : []),
       `Cause: ${cause}`,
       "Message contents, account identifiers, and credentials are not included.",
     ].join("\n");
@@ -422,12 +584,15 @@ export function MessagesPage({
             }}
           >
             <Icon size={16} aria-hidden="true" />
-            <span>{t(`messages.${id}`)}</span>
+            <span>{t(id === "starred" ? "messages.starredFolder" : `messages.${id}`)}</span>
           </button>
         ))}
       </aside>
 
-      <section className="message-list-pane" aria-label={t(`messages.${folder}`)}>
+      <section
+        className="message-list-pane"
+        aria-label={t(folder === "starred" ? "messages.starredFolder" : `messages.${folder}`)}
+      >
         <div className="message-list-toolbar">
           <label className="message-search">
             <Search size={15} aria-hidden="true" />
@@ -452,6 +617,20 @@ export function MessagesPage({
           </button>
         </div>
 
+        {annotationError ? (
+          <p className="message-annotation-error" role="alert">
+            {t("messages.annotationsError")}
+          </p>
+        ) : null}
+        {listPartialErrorFolders.length ? (
+          <p className="message-list-warning" role="status">
+            {t("messages.starredPartial", {
+              folders: listPartialErrorFolders
+                .map((failedFolder) => t(`messages.${failedFolder}`))
+                .join(", "),
+            })}
+          </p>
+        ) : null}
         {listError ? (
           <MessageError
             title={t("messages.listError")}
@@ -468,7 +647,9 @@ export function MessagesPage({
             <span>{t("messages.loading")}</span>
           </div>
         ) : filteredMessages.length === 0 ? (
-          <p className="message-list-empty">{t("messages.empty")}</p>
+          <p className="message-list-empty">
+            {t(folder === "starred" ? "messages.emptyStarred" : "messages.empty")}
+          </p>
         ) : (
           <div
             className="message-list-viewport"
@@ -482,47 +663,80 @@ export function MessagesPage({
               {visibleMessages.map((message, offset) => {
                 const index = startIndex + offset;
                 const isSelected = selectedId === message.Id;
+                const annotation =
+                  annotations[String(message.Id)] ?? EMPTY_ANNOTATION;
                 return (
-                  <button
-                    className={`message-list-item${isSelected ? " is-selected" : ""}`}
-                    type="button"
+                  <div
+                    className="message-list-entry"
                     key={message.Id}
-                    data-index={index}
-                    tabIndex={index === (selectedId === null ? 0 : filteredMessages.findIndex((item) => item.Id === selectedId)) ? 0 : -1}
                     style={{ top: index * ROW_HEIGHT, height: ROW_HEIGHT }}
-                    onClick={() => requestOpen(message.Id)}
-                    onKeyDown={(event) => {
-                      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-                      event.preventDefault();
-                      const nextIndex = Math.min(
-                        filteredMessages.length - 1,
-                        Math.max(0, index + (event.key === "ArrowDown" ? 1 : -1)),
-                      );
-                      const viewport = listViewport.current;
-                      if (viewport) {
-                        viewport.scrollTop = nextIndex * ROW_HEIGHT;
-                        window.requestAnimationFrame(() => {
-                          viewport
-                            .querySelector<HTMLButtonElement>(`[data-index="${nextIndex}"]`)
-                            ?.focus();
-                        });
-                      }
-                    }}
                   >
-                    <span className="message-row-topline">
-                      <span className="message-sender">
-                        {!message.Status ? null : (
-                          <span className="message-unread-dot" aria-label={t("messages.unread")} />
-                        )}
-                        {message.Sender || t("messages.noSender")}
+                    <button
+                      className={`message-list-item${isSelected ? " is-selected" : ""}`}
+                      type="button"
+                      data-index={index}
+                      tabIndex={index === (selectedId === null ? 0 : filteredMessages.findIndex((item) => item.Id === selectedId)) ? 0 : -1}
+                      onClick={() => requestOpen(message.Id)}
+                      onKeyDown={(event) => {
+                        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+                        event.preventDefault();
+                        const nextIndex = Math.min(
+                          filteredMessages.length - 1,
+                          Math.max(0, index + (event.key === "ArrowDown" ? 1 : -1)),
+                        );
+                        const viewport = listViewport.current;
+                        if (viewport) {
+                          viewport.scrollTop = nextIndex * ROW_HEIGHT;
+                          window.requestAnimationFrame(() => {
+                            viewport
+                              .querySelector<HTMLButtonElement>(`[data-index="${nextIndex}"]`)
+                              ?.focus();
+                          });
+                        }
+                      }}
+                    >
+                      <span className="message-row-topline">
+                        <span className="message-sender">
+                          {!message.Status ? null : (
+                            <span className="message-unread-dot" aria-label={t("messages.unread")} />
+                          )}
+                          {message.Sender || t("messages.noSender")}
+                        </span>
+                        <time>{formatDate(message.TimeStamp, i18n.language)}</time>
                       </span>
-                      <time>{formatDate(message.TimeStamp, i18n.language)}</time>
-                    </span>
-                    <strong>{selectedMessageText(message, t)}</strong>
-                    {message.CachedPreview ? (
-                      <span className="message-cached-preview">{message.CachedPreview}</span>
-                    ) : null}
-                  </button>
+                      <strong>{selectedMessageText(message, t)}</strong>
+                      {message.CachedPreview ? (
+                        <span className="message-cached-preview">{message.CachedPreview}</span>
+                      ) : null}
+                      {annotation.labels.length ? (
+                        <span
+                          className="message-list-labels"
+                          title={annotation.labels.join(", ")}
+                          aria-label={`${t("messages.labels")}: ${annotation.labels.join(", ")}`}
+                        >
+                          {annotation.labels.slice(0, 3).map((label) => (
+                            <span className="message-label-chip" key={label}>{label}</span>
+                          ))}
+                          {annotation.labels.length > 3 ? (
+                            <span className="message-label-chip">
+                              +{annotation.labels.length - 3}
+                            </span>
+                          ) : null}
+                        </span>
+                      ) : null}
+                    </button>
+                    <button
+                      className={`message-star-button${annotation.starred ? " is-starred" : ""}`}
+                      type="button"
+                      aria-label={t(annotation.starred ? "messages.unstarMessage" : "messages.starMessage")}
+                      aria-pressed={annotation.starred}
+                      title={t(annotation.starred ? "messages.unstarMessage" : "messages.starMessage")}
+                      disabled={!annotationsReady}
+                      onClick={() => toggleStar(message.Id)}
+                    >
+                      <Star size={16} fill={annotation.starred ? "currentColor" : "none"} />
+                    </button>
+                  </div>
                 );
               })}
             </div>
@@ -540,6 +754,71 @@ export function MessagesPage({
             <ArrowLeft size={16} aria-hidden="true" />
             {t("messages.backToList")}
           </button>
+        ) : null}
+        {selectedMessage ? (
+          <div className="message-annotations" aria-label={t("messages.labels")}>
+            <p className="message-annotations-note">{t("messages.localAnnotations")}</p>
+            <div className="message-annotation-controls">
+              <button
+                className={`message-tool-button${selectedAnnotation.starred ? " is-starred" : ""}`}
+                type="button"
+                aria-pressed={selectedAnnotation.starred}
+                disabled={!annotationsReady}
+                onClick={() => toggleStar(selectedMessage.Id)}
+              >
+                <Star
+                  size={15}
+                  fill={selectedAnnotation.starred ? "currentColor" : "none"}
+                  aria-hidden="true"
+                />
+                <span>
+                  {t(selectedAnnotation.starred ? "messages.starred" : "messages.starMessage")}
+                </span>
+              </button>
+              <form className="message-label-form" onSubmit={addLabel}>
+                <label className="visually-hidden" htmlFor="message-label-input">
+                  {t("messages.labelPlaceholder")}
+                </label>
+                <input
+                  id="message-label-input"
+                  value={labelDraft}
+                  onChange={(event) => setLabelDraft(event.target.value)}
+                  placeholder={t("messages.labelPlaceholder")}
+                  maxLength={40}
+                  disabled={!annotationsReady}
+                />
+                <button
+                  className="message-tool-button"
+                  type="submit"
+                  disabled={!annotationsReady || !labelDraft.trim()}
+                >
+                  {t("messages.addLabel")}
+                </button>
+              </form>
+            </div>
+            {selectedAnnotation.labels.length ? (
+              <div className="message-annotation-labels" aria-label={t("messages.labels")}>
+                {selectedAnnotation.labels.map((label) => (
+                  <span className="message-label-chip" key={label}>
+                    {label}
+                    <button
+                      type="button"
+                      aria-label={t("messages.removeLabel", { label })}
+                      disabled={!annotationsReady}
+                      onClick={() => removeLabel(label)}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            ) : null}
+            {annotationError ? (
+              <p className="message-annotation-error" role="alert">
+                {t("messages.annotationsError")}
+              </p>
+            ) : null}
+          </div>
         ) : null}
         {!selectedMessage ? (
           <div className="message-reader-placeholder">

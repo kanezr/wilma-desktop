@@ -2,6 +2,23 @@
 
 Notable changes to Wilma Desktop are documented here.
 
+## 1.3.0 - 2026-12-09
+
+### Added
+- Add configurable absence warnings with per-course limits and user-selected
+  absence mark types; counts follow the selected attendance date range.
+- Add local-only stars and labels to messages. These annotations stay on this
+  computer and do not modify Wilma.
+- Add a Starred folder to quickly find starred messages across message folders.
+
+### Fixed
+- Keep the Starred folder usable when a school returns an unsupported response
+  for one of its message folders, and show which folder could not be checked.
+- Opening Wilma Desktop again now brings the existing window to the front
+  instead of starting another instance.
+- Show the exact number of selected absence marks for each course in the
+  attendance date range, including before a warning limit is reached.
+
 ## 1.2.1 - 2026-12-07
 
 ### Added

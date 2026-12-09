@@ -1559,7 +1559,7 @@ async fn open_account_messages(app: &AppHandle, id: Uuid) -> Result<(), AppError
     Ok(())
 }
 
-fn show_main_window(app: &AppHandle) {
+pub(crate) fn show_main_window(app: &AppHandle) {
     let result = app
         .get_window("main")
         .ok_or(AppError::MainWindowUnavailable)
