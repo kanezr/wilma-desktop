@@ -18,6 +18,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   loadMessageAnnotations,
   saveMessageAnnotations,
@@ -36,6 +37,18 @@ import type {
 } from "../lib/tauri";
 
 type MessageViewFolder = WilmaMessageFolder | "starred";
+
+interface SearchMessageTarget {
+  id: string;
+  subject: string;
+  sender: string;
+  timestamp: string | null;
+  excerpt: string;
+}
+
+interface MessagesRouteState {
+  searchMessage?: SearchMessageTarget;
+}
 
 const remoteFolders: WilmaMessageFolder[] = [
   "inbox",
@@ -166,15 +179,20 @@ function selectedMessageText(message: WilmaMessage, t: (key: string) => string):
 export function MessagesPage({
   accountId,
   schoolUrl,
-  readNoticeSeen,
-  onReadNoticeSeen,
+  readNoticeDisabled,
+  noticePreferenceError,
+  onNeverShowReadNotice,
 }: {
   accountId: string | null;
   schoolUrl: string | null;
-  readNoticeSeen: boolean;
-  onReadNoticeSeen: () => void;
+  readNoticeDisabled: boolean;
+  noticePreferenceError: boolean;
+  onNeverShowReadNotice: () => boolean;
 }) {
   const { t, i18n } = useTranslation();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const searchMessage = (location.state as MessagesRouteState | null)?.searchMessage;
   const [folder, setFolder] = useState<MessageViewFolder>("inbox");
   const [messages, setMessages] = useState<WilmaMessage[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -204,6 +222,8 @@ export function MessagesPage({
   const [labelDraft, setLabelDraft] = useState("");
   const listRequest = useRef(0);
   const bodyRequest = useRef(0);
+  const loadedList = useRef(false);
+  const handledSearchMessage = useRef(false);
   const listViewport = useRef<HTMLDivElement>(null);
   const markdownContent = useRef<HTMLDivElement>(null);
 
@@ -225,6 +245,7 @@ export function MessagesPage({
 
   const loadList = useCallback(async () => {
     if (!accountId || !isDesktopApp()) return;
+    loadedList.current = false;
     const request = ++listRequest.current;
     setListLoading(true);
     setListError(false);
@@ -289,12 +310,16 @@ export function MessagesPage({
         setListErrorSource(null);
       }
     } finally {
-      if (request === listRequest.current) setListLoading(false);
+      if (request === listRequest.current) {
+        loadedList.current = true;
+        setListLoading(false);
+      }
     }
   }, [accountId, folder]);
 
   useEffect(() => {
     bodyRequest.current += 1;
+    loadedList.current = false;
     setContentLoading(false);
     setMessages([]);
     setSelectedId(null);
@@ -349,20 +374,42 @@ export function MessagesPage({
     [accountId],
   );
 
-  const requestOpen = (messageId: number) => {
+  const requestOpen = useCallback((messageId: number) => {
     setCopyState("idle");
-    if (!readNoticeSeen) {
+    if (!readNoticeDisabled) {
       setPendingId(messageId);
       return;
     }
     void openMessage(messageId);
-  };
+  }, [openMessage, readNoticeDisabled]);
+
+  useEffect(() => {
+    if (!searchMessage || handledSearchMessage.current || !accountId || !loadedList.current) {
+      return;
+    }
+
+    handledSearchMessage.current = true;
+    const messageId = Number(searchMessage.id);
+    if (Number.isSafeInteger(messageId) && messageId >= 0) {
+      setMessages((current) => current.some((message) => message.Id === messageId)
+        ? current
+        : [...current, {
+            Id: messageId,
+            Subject: searchMessage.subject,
+            TimeStamp: searchMessage.timestamp,
+            Sender: searchMessage.sender,
+            Status: null,
+            CachedPreview: searchMessage.excerpt,
+          }]);
+      requestOpen(messageId);
+    }
+    navigate(location.pathname, { replace: true, state: null });
+  }, [accountId, location.pathname, listLoading, navigate, requestOpen, searchMessage]);
 
   const confirmOpen = () => {
     if (pendingId === null) return;
     const messageId = pendingId;
     setPendingId(null);
-    onReadNoticeSeen();
     void openMessage(messageId);
   };
 
@@ -983,6 +1030,11 @@ export function MessagesPage({
             <p className="eyebrow">{t("nav.messages")}</p>
             <h2 id="message-read-notice-title">{t("messages.readNoticeTitle")}</h2>
             <p>{t("messages.readNoticeBody")}</p>
+            {noticePreferenceError ? (
+              <p className="message-inline-error" role="alert">
+                {t("messages.readNoticePreferenceError")}
+              </p>
+            ) : null}
             <div className="message-dialog-actions">
               <button
                 className="secondary-button"
@@ -990,6 +1042,15 @@ export function MessagesPage({
                 onClick={() => setPendingId(null)}
               >
                 {t("messages.cancel")}
+              </button>
+              <button
+                className="secondary-button"
+                type="button"
+                onClick={() => {
+                  if (onNeverShowReadNotice()) confirmOpen();
+                }}
+              >
+                {t("messages.neverShowReadNotice")}
               </button>
               <button className="primary-button" type="button" onClick={confirmOpen}>
                 {t("messages.continueToMessage")}

@@ -489,6 +489,18 @@
           "markdownDescription": "Enables the remove_background_image command without any pre-configured scope."
         },
         {
+          "description": "Enables the save_calendar command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-save-calendar",
+          "markdownDescription": "Enables the save_calendar command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the search_cached_messages command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-search-cached-messages",
+          "markdownDescription": "Enables the search_cached_messages command without any pre-configured scope."
+        },
+        {
           "description": "Enables the select_account command without any pre-configured scope.",
           "type": "string",
           "const": "allow-select-account",
@@ -679,6 +691,18 @@
           "type": "string",
           "const": "deny-remove-background-image",
           "markdownDescription": "Denies the remove_background_image command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the save_calendar command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-save-calendar",
+          "markdownDescription": "Denies the save_calendar command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the search_cached_messages command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-search-cached-messages",
+          "markdownDescription": "Denies the search_cached_messages command without any pre-configured scope."
         },
         {
           "description": "Denies the select_account command without any pre-configured scope.",

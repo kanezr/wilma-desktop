@@ -2,6 +2,17 @@
 
 Notable changes to Wilma Desktop are documented here.
 
+## 1.4.0 - 2026-12-11
+
+### Added
+- Add a persistent “Never show again” choice to the message read-status
+  confirmation, which appears before opening read and unread messages.
+- Search cached messages, announcements, and homework from the home dashboard;
+  select a result to open or jump to it.
+- Export schedule lessons, exams, and homework deadlines to an `.ics` file for
+  importing into Google Calendar or Outlook. This is a file export, not a live
+  calendar subscription.
+
 ## 1.3.0 - 2026-12-09
 
 ### Added

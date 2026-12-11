@@ -6,17 +6,25 @@ import {
   ChevronRight,
   Clock3,
   Copy,
+  Download,
   LoaderCircle,
   MapPin,
   Users,
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { getNativeSchedule, isDesktopApp } from "../lib/tauri";
+import {
+  getNativeOverview,
+  getNativeSchedule,
+  isDesktopApp,
+  saveCalendar,
+} from "../lib/tauri";
 import type { WilmaLesson, WilmaWeekSchedule } from "../lib/tauri";
+import { buildCalendarIcs } from "../lib/calendarExport";
 import { useAppStore } from "./store";
 
 type ViewMode = "week" | "day";
+type CalendarExportState = "idle" | "exporting" | "saved" | "failed";
 
 interface PositionedLesson {
   lesson: WilmaLesson;
@@ -168,6 +176,8 @@ export function SchedulePage({ accountId }: { accountId: string | null }) {
   const [error, setError] = useState<unknown>(null);
   const [loading, setLoading] = useState(false);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const [calendarExportState, setCalendarExportState] =
+    useState<CalendarExportState>("idle");
   const [now, setNow] = useState(() => new Date());
   const requestId = useRef(0);
   const requestedDate = dateKey(anchorDate);
@@ -207,6 +217,81 @@ export function SchedulePage({ accountId }: { accountId: string | null }) {
   const movePeriod = (direction: -1 | 1) => {
     setSelectedLesson(null);
     setAnchorDate((current) => addDays(current, direction * (view === "week" ? 7 : 1)));
+  };
+
+  const exportCalendar = async () => {
+    if (!accountId || !schedule || calendarExportState === "exporting") return;
+    const terms = schedule.terms.filter(
+      (term) => term.start_date <= term.end_date,
+    );
+    if (!terms.length) {
+      setCalendarExportState("failed");
+      return;
+    }
+
+    setCalendarExportState("exporting");
+    try {
+      const weekDates = new Set<string>();
+      for (const term of terms) {
+        const termStart = dateFromKey(term.start_date);
+        const termEnd = dateFromKey(term.end_date);
+        if (Number.isNaN(termStart.getTime()) || Number.isNaN(termEnd.getTime())) continue;
+        const lastWeek = mondayOf(termEnd);
+        for (
+          let week = mondayOf(termStart);
+          week <= lastWeek;
+          week = addDays(week, 7)
+        ) {
+          weekDates.add(dateKey(week));
+        }
+      }
+      const dates = [...weekDates].sort();
+      if (!dates.length) throw new Error("Wilma did not provide valid term dates.");
+
+      const [overview, schedules] = await Promise.all([
+        getNativeOverview(accountId),
+        (async () => {
+          const weeks: WilmaWeekSchedule[] = [];
+          for (let index = 0; index < dates.length; index += 4) {
+            const batch = dates.slice(index, index + 4);
+            weeks.push(...await Promise.all(
+              batch.map((date) => getNativeSchedule(accountId, date)),
+            ));
+          }
+          return weeks;
+        })(),
+      ]);
+      const startDate = terms.reduce(
+        (start, term) => term.start_date < start ? term.start_date : start,
+        terms[0].start_date,
+      );
+      const endDate = terms.reduce(
+        (end, term) => term.end_date > end ? term.end_date : end,
+        terms[0].end_date,
+      );
+      const lessons = schedules.flatMap((week) =>
+        week.lessons.filter(
+          (lesson) => lesson.date >= startDate && lesson.date <= endDate,
+        ),
+      );
+      const homework = overview.courses.flatMap((course) => course.homework)
+        .filter((item) => item.date >= startDate && item.date <= endDate);
+      const exams = overview.exams
+        .filter((exam) => exam.date >= startDate && exam.date <= endDate);
+      const calendar = buildCalendarIcs({
+        lessons,
+        exams,
+        homework,
+        lessonFallback: t("schedule.lesson"),
+        examLabel: t("schedule.exam"),
+        homeworkLabel: t("schedule.homework"),
+      });
+      const saved = await saveCalendar(calendar);
+      setCalendarExportState(saved ? "saved" : "idle");
+    } catch (reason) {
+      console.error("Could not export the Wilma calendar.", reason);
+      setCalendarExportState("failed");
+    }
   };
 
   const copyDiagnostics = async () => {
@@ -352,6 +437,19 @@ export function SchedulePage({ accountId }: { accountId: string | null }) {
           >
             {t("schedule.today")}
           </button>
+          <button
+            type="button"
+            className="secondary-button schedule-today-button"
+            onClick={() => void exportCalendar()}
+            disabled={!schedule || loading || calendarExportState === "exporting"}
+          >
+            {calendarExportState === "exporting" ? (
+              <LoaderCircle size={15} className="is-spinning" aria-hidden="true" />
+            ) : (
+              <Download size={15} aria-hidden="true" />
+            )}
+            {t(calendarExportState === "exporting" ? "schedule.exportingCalendar" : "schedule.exportCalendar")}
+          </button>
           <div className="schedule-view-toggle" role="group" aria-label={t("schedule.view")}>
             {(["week", "day"] as const).map((mode) => (
               <button
@@ -371,6 +469,12 @@ export function SchedulePage({ accountId }: { accountId: string | null }) {
             ))}
           </div>
         </div>
+        {calendarExportState === "saved" ? (
+          <p className="schedule-data-note" role="status">{t("schedule.calendarExported")}</p>
+        ) : null}
+        {calendarExportState === "failed" ? (
+          <p className="schedule-error-card" role="alert">{t("schedule.calendarExportFailed")}</p>
+        ) : null}
       </div>
 
       {schedule?.skipped_invalid_lessons ? (

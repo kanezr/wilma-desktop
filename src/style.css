@@ -4108,6 +4108,133 @@ p {
   }
 }
 
+.full-text-search {
+  display: grid;
+  gap: 12px;
+}
+
+.full-text-search-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.full-text-search-form label {
+  display: grid;
+  flex: 1 1 280px;
+  gap: 6px;
+  color: var(--textMuted);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.full-text-search-form input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text);
+  background: var(--surfaceRaised);
+  font: inherit;
+}
+
+.full-text-search-form input:focus {
+  border-color: var(--accent);
+  outline: 2px solid color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.full-text-search-form .primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+}
+
+.full-text-search-help,
+.full-text-search-count {
+  margin: 0;
+  color: var(--textMuted);
+  font-size: 0.78rem;
+}
+
+.full-text-search-results,
+.full-text-search-category,
+.full-text-search-category > div {
+  display: grid;
+  gap: 10px;
+}
+
+.full-text-search-category h2 {
+  margin: 10px 0 0;
+  font-size: 1rem;
+}
+
+.full-text-search-result {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+
+.full-text-search-result:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  transform: translateY(-1px);
+}
+
+.full-text-search-result:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: 2px;
+}
+
+.school-data-card.homework-card.is-search-result {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.full-text-search-result-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px 12px;
+}
+
+.full-text-search-result-title {
+  margin-right: auto;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.full-text-search-result-heading > span:not(.full-text-search-result-title),
+.full-text-search-result-detail {
+  color: var(--textMuted);
+  font-size: 0.77rem;
+}
+
+.full-text-search-result-excerpt {
+  display: block;
+  color: var(--textMuted);
+  font-size: 0.77rem;
+  line-height: 1.5;
+}
+
 .school-data-page {
   display: grid;
   gap: var(--density-gap, 17px);

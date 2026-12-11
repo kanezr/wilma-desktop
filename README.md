@@ -38,10 +38,21 @@ The app asks you to confirm, then removes that account's saved sign-in, cached
 messages, and account settings from this computer. This does not delete your
 Wilma account.
 
+## Calendar export
+
+Choose **Export calendar** on the schedule page to save schedule entries,
+exams, and homework deadlines from the school terms Wilma provides. Import the
+`.ics` file into Google Calendar or Outlook. This is a one-time file export,
+not a live subscription; export a new file to update your calendar later.
+
 ## What you can do
 
 - View messages, your schedule, attendance, homework, exams, grades,
   announcements, and courses.
+- Export the schedule, exams, and homework deadlines as an `.ics` calendar file
+  for importing into Google Calendar or Outlook.
+- Search cached messages, announcements, and homework below the home dashboard.
+  Select a result to open the message or announcement, or jump to the homework.
 - Add and switch between school accounts.
 - Choose English, Finnish, or Swedish and adjust the app's appearance.
 - Set message notifications, quiet hours, and whether closing the window keeps
@@ -112,126 +123,3 @@ npm run tauri build
 ```
 
 The project is licensed under [MPL-2.0](./LICENSE).
-
----
-
-# Wilma Desktop (suomeksi)
-
-Wilma Desktop on epävirallinen Windows-sovellus Wilman koulutietojen
-tarkasteluun. Visma ei ole tehnyt tai hyväksynyt sovellusta, eikä se ole
-Visman virallinen tuote.
-
-[Lataa Wilma Desktop](https://github.com/kanezr/wilma-desktop/releases/latest) ·
-[Lähdekoodi](https://github.com/kanezr/wilma-pc) ·
-[Ilmoita ongelmasta](https://github.com/kanezr/wilma-pc/issues)
-
-> **Ennen kirjautumista:** Noudata koulusi sääntöjä. Kirjautuminen tässä
-> sovelluksessa voi kirjata sinut ulos Wilmasta toisella laitteella. Viestin
-> avaaminen voi merkitä sen luetuksi.
-
-## Aloittaminen
-
-1. Lataa ja suorita uusin Windows-asennusohjelma yllä olevalta Releases-sivulta.
-   Asenna ohjelma vain, jos luotat latauslähteeseen.
-2. Avaa Wilma Desktop ja lue ilmoitus.
-3. Etsi ja valitse koulusi.
-4. Anna Wilma-käyttäjätunnuksesi ja salasanasi. Voit nimetä tilin, jotta erotat
-   sen muista tileistä.
-5. Valitse pyydettäessä käytettävä Wilma-rooli tai oppilas.
-
-Voit lisätä muita tilejä tilivalikosta. Koululuettelo sisältyy sovellukseen,
-joten Wilman verkko-osoitetta ei tarvitse syöttää.
-
-### Kirjautumistietojen muistaminen
-
-Kun **Muista minut** on valittuna, sovellus tallentaa kirjautumistiedot Windowsin
-Credential Manageriin, jotta tili voidaan palauttaa, kun sovellus avataan
-seuraavan kerran. Kun valinta ei ole käytössä, kirjautumistiedot säilyvät vain
-muistissa nykyisen istunnon ajan. Tili ja sen paikalliset tiedot poistetaan
-sovelluksen seuraavalla käynnistyskerralla, joten se täytyy lisätä ja siihen
-täytyy kirjautua uudelleen. Salasanaa ei tallenneta sovelluksen asetustiedostoihin
-tai lokeihin.
-
-Valitse tilivalikosta **Poista tili**, jos haluat poistaa tilin heti. Sovellus
-pyytää vahvistamaan poiston ja poistaa sitten tilin tallennetut kirjautumistiedot,
-välimuistissa olevat viestit ja asetukset tältä tietokoneelta. Tämä ei poista
-Wilma-tiliäsi.
-
-## Ominaisuudet
-
-- Viestit, lukujärjestys, poissaolot, läksyt, kokeet, arvosanat, tiedotteet ja
-  kurssit.
-- Useiden Wilma-tilien lisääminen ja vaihtaminen.
-- Suomen-, ruotsin- ja englanninkielinen käyttöliittymä sekä ulkoasun asetukset.
-- Viesti-ilmoitukset, hiljaiset tunnit ja asetus, joka pitää sovelluksen
-  ilmaisinalueella ikkunan sulkemisen jälkeen.
-- Sovelluksen voi käynnistää valinnaisesti Windowsin kanssa ilmaisinalueelle,
-  jotta viesti-ilmoitukset voivat saapua taustalla.
-- Päivitysten automaattinen tarkistaminen käynnistyksen yhteydessä (oletuksena
-  käytössä) tai manuaalinen tarkistaminen kohdassa **Asetukset → Päivitykset**.
-  Automaattisen tarkistuksen voi poistaa käytöstä asetuksista.
-
-Wilma Desktopia kehitetään edelleen, eivätkä kaikki koulut tai Wilman
-ominaisuudet välttämättä ole tuettuja. Koulut, jotka vaativat Suomi.fi- tai
-muuta kertakirjautumista (SSO), eivät tällä hetkellä toimi sovelluksessa.
-Käytä tällöin koulusi Wilma-verkkosivua.
-
-## Ilmoitukset ja ilmaisinalue
-
-Ikkunan sulkeminen jättää Wilma Desktopin oletusarvoisesti käyntiin
-ilmaisinalueelle. Lopeta sovellus valitsemalla ilmaisinalueen valikosta
-**Lopeta**, tai muuta asetusta kohdassa **Asetukset → Ilmoitukset ja
-ilmaisinalue**.
-
-Sovellus tarkistaa uusia viestejä ajoittain, kun olet kirjautuneena sisään.
-Voit poistaa ilmoitukset käytöstä kaikilta tileiltä tai yksittäiseltä tililtä,
-keskeyttää ne tai asettaa hiljaiset tunnit. Ilmoituksessa näkyvät tilin nimi ja
-viestimäärä, ei viestin aihe tai sisältö. Ilmaisinalueen laskuri näyttää uudet
-viestit, jotka on havaittu Viestit-näkymän avaamisen jälkeen; se ei välttämättä
-vastaa lukemattomien viestien määrää.
-Ota taustakäynnistys käyttöön kohdassa **Asetukset → Ilmoitukset ja
-ilmaisinalue** valitsemalla **Käynnistä Windowsin kanssa ilmaisinalueelle**.
-Asetus on oletuksena poissa käytöstä. Pidä **Muista minut** valittuna tileillä,
-joilta haluat ilmoituksia uusista viesteistä.
-
-## Tietosuoja
-
-- Wilma Desktopissa ei ole mainoksia tai analytiikkaa. Sovellus ottaa yhteyttä
-  Wilmaan kirjautumista ja koulutietojen lataamista varten. Kun automaattinen
-  päivitystarkistus on käytössä, sovellus ottaa yhteyttä GitHubiin
-  käynnistyessään. Voit poistaa tarkistuksen käytöstä kohdassa
-  **Asetukset → Päivitykset**. Myös manuaalinen tarkistus käyttää GitHubia.
-- Jos päätät ladata viestiin etäkuvia tai avata ulkoisen linkin, laitteesi ottaa
-  yhteyttä myös kyseiseen osoitteeseen.
-- Tiliasetukset tallennetaan tälle tietokoneelle. **Muista minut** tallentaa
-  kirjautumistiedot Windows Credential Manageriin. Muussa tapauksessa
-  kirjautumistiedot säilyvät muistissa nykyisen istunnon ajan ja tilin
-  paikalliset tiedot poistetaan sovelluksen seuraavalla käynnistyskerralla.
-- Sovellus tallentaa viestilistojen tietoja ja paikallisen tulostettavan
-  välimuistin avaamistasi viesteistä. Välimuistia ei ole salattu. Tilin
-  poistaminen poistaa myös sen tallennetut kirjautumistiedot, viestivälimuistin,
-  tiliasetukset ja ulkoasutiedostot tältä tietokoneelta.
-- Päivityksiä ei asenneta automaattisesti. Sovellus lataa päivityksen vasta,
-  kun valitset sen asentamisen.
-
-Tietoturva-asioista ilmoittaminen: [SECURITY.md](./SECURITY.md). Älä liitä
-ongelmailmoitukseen salasanoja, viestien sisältöjä tai muita Wilman
-henkilökohtaisia tietoja.
-
-## Kehittäminen
-
-Tarvitset Node.js/npm:n, Rustin Windows MSVC -työkaluketjulla sekä Microsoft
-Edge WebView2 -ajoympäristön. Suorita projektikansiossa:
-
-```powershell
-npm install
-npm run tauri dev
-```
-
-Windows-asennusohjelman rakentamiseen tarvitaan lisäksi NSIS:
-
-```powershell
-npm run tauri build
-```
-
-Projektin lisenssi on [MPL-2.0](./LICENSE).

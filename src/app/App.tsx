@@ -93,6 +93,8 @@ type Screen =
   | "notice-review"
   | "startup-error";
 
+const MESSAGE_READ_NOTICE_STORAGE_KEY = "wilma:message-read-notice-never-show-again:v1";
+
 const navigation = [
   { id: "home", icon: Home, path: "/" },
   { id: "messages", icon: Mail, path: "/messages" },
@@ -133,7 +135,17 @@ export default function App() {
   const [deleteAccountDialogOpen, setDeleteAccountDialogOpen] = useState(false);
   const [forceNewAccount, setForceNewAccount] = useState(false);
   const [addingAccount, setAddingAccount] = useState(false);
-  const [messageReadNoticeSeen, setMessageReadNoticeSeen] = useState(false);
+  const [messageReadNoticePreference, setMessageReadNoticePreference] = useState(() => {
+    try {
+      return {
+        disabled: window.localStorage.getItem(MESSAGE_READ_NOTICE_STORAGE_KEY) === "true",
+        error: false,
+      };
+    } catch (error) {
+      console.error("Could not read the message-read notice preference.", error);
+      return { disabled: false, error: true };
+    }
+  });
   const accountBeforeAdding = useRef<string | null>(null);
   const navigationRef = useRef<HTMLElement | null>(null);
   const restoreInFlight = useRef(new Map<string, Promise<void>>());
@@ -535,6 +547,18 @@ export default function App() {
     [restoreAccount, updateAccounts],
   );
 
+  const neverShowMessageReadNotice = () => {
+    try {
+      window.localStorage.setItem(MESSAGE_READ_NOTICE_STORAGE_KEY, "true");
+      setMessageReadNoticePreference({ disabled: true, error: false });
+      return true;
+    } catch (error) {
+      console.error("Could not save the message-read notice preference.", error);
+      setMessageReadNoticePreference({ disabled: false, error: true });
+      return false;
+    }
+  };
+
   const cancelAddingAccount = () => {
     const previousAccountId = accountBeforeAdding.current;
     accountBeforeAdding.current = null;
@@ -911,8 +935,9 @@ export default function App() {
                     <MessagesPage
                       accountId={activeId}
                       schoolUrl={activeAccount?.url ?? null}
-                      readNoticeSeen={messageReadNoticeSeen}
-                      onReadNoticeSeen={() => setMessageReadNoticeSeen(true)}
+                      readNoticeDisabled={messageReadNoticePreference.disabled}
+                      noticePreferenceError={messageReadNoticePreference.error}
+                      onNeverShowReadNotice={neverShowMessageReadNotice}
                     />
                   </Suspense>
                 ) : id === "attendance" ? (

@@ -5,12 +5,13 @@ use std::{
 };
 
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use thiserror::Error;
 use uuid::Uuid;
 use wilma_core::PrintableMessage;
 
-const SCHEMA_VERSION: i64 = 4;
+const SCHEMA_VERSION: i64 = 6;
 const MAX_MESSAGE_LIST_BYTES: usize = 2 * 1024 * 1024;
 const MAX_CACHED_MESSAGE_BYTES: usize = 5 * 1024 * 1024;
 
@@ -64,6 +65,16 @@ pub struct IngestSummary {
     pub baseline: bool,
 }
 
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CachedMessageSearchResult {
+    pub id: String,
+    pub subject: String,
+    pub sender: String,
+    pub timestamp: Option<String>,
+    pub excerpt: String,
+}
+
 pub fn upsert_message_list(
     cache_dir: &Path,
     account_id: Uuid,
@@ -106,6 +117,7 @@ pub fn upsert_message_list(
                 message.timestamp
             ],
         )?;
+        update_message_search_index(&transaction, &message.id)?;
     }
     transaction.execute(
         "UPDATE cache_state SET value = '1' WHERE key = 'messages_initialized'",
@@ -217,12 +229,56 @@ pub fn store_message(
     let mut connection = open_account_database(cache_dir, account_id)?;
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     transaction.execute(
+        "INSERT INTO messages (id) VALUES (?1) ON CONFLICT(id) DO NOTHING",
+        [message_id.to_string()],
+    )?;
+    transaction.execute(
         "INSERT INTO message_bodies (message_id, content) VALUES (?1, ?2)
          ON CONFLICT(message_id) DO UPDATE SET content = excluded.content",
         params![message_id.to_string(), content],
     )?;
+    update_message_search_index(&transaction, &message_id.to_string())?;
     transaction.commit()?;
     Ok(())
+}
+
+pub fn search_cached_messages(
+    cache_dir: &Path,
+    account_id: Uuid,
+    query: &str,
+) -> Result<Vec<CachedMessageSearchResult>, MessageCacheError> {
+    let path = account_database_path(cache_dir, account_id);
+    if !path.exists() {
+        return Ok(Vec::new());
+    }
+
+    let query = fts_query(query);
+    if query.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    let mut connection = Connection::open(path)?;
+    connection.busy_timeout(Duration::from_secs(2))?;
+    migrate(&mut connection)?;
+    let mut statement = connection.prepare(
+        "SELECT messages.id, COALESCE(messages.subject, ''), COALESCE(messages.sender, ''),
+                messages.timestamp, snippet(message_search, -1, '', '', ' … ', 24)
+         FROM message_search
+         JOIN messages ON messages.rowid = message_search.rowid
+         WHERE message_search MATCH ?1
+         ORDER BY messages.timestamp DESC
+         LIMIT 100",
+    )?;
+    let rows = statement.query_map([query], |row| {
+        Ok(CachedMessageSearchResult {
+            id: row.get(0)?,
+            subject: row.get(1)?,
+            sender: row.get(2)?,
+            timestamp: row.get(3)?,
+            excerpt: row.get(4)?,
+        })
+    })?;
+    rows.collect::<Result<Vec<_>, _>>().map_err(Into::into)
 }
 
 pub fn read_cached_message_previews(
@@ -312,6 +368,87 @@ fn account_database_path(cache_dir: &Path, account_id: Uuid) -> PathBuf {
     cache_dir.join(format!("{account_id}.sqlite3"))
 }
 
+fn fts_query(query: &str) -> String {
+    query
+        .split_whitespace()
+        .map(|term| {
+            let term: String = term
+                .chars()
+                .filter(|character| character.is_alphanumeric() || *character == '_')
+                .collect();
+            (!term.is_empty()).then(|| format!("\"{term}\"*"))
+        })
+        .flatten()
+        .collect::<Vec<_>>()
+        .join(" AND ")
+}
+
+fn update_message_search_index(
+    transaction: &rusqlite::Transaction<'_>,
+    message_id: &str,
+) -> Result<(), MessageCacheError> {
+    let row_id = transaction
+        .query_row(
+            "SELECT rowid FROM messages WHERE id = ?1",
+            [message_id],
+            |row| row.get::<_, i64>(0),
+        )
+        .optional()?;
+    let Some(row_id) = row_id else {
+        return Ok(());
+    };
+    let body = transaction
+        .query_row(
+            "SELECT content FROM message_bodies WHERE message_id = ?1",
+            [message_id],
+            |row| row.get::<_, String>(0),
+        )
+        .optional()?;
+    let searchable_body = match body {
+        Some(body) => {
+            let message: PrintableMessage = serde_json::from_str(&body)?;
+            let mut parts = vec![message.markdown];
+            for reply in message.replies {
+                if let Some(subject) = reply.subject {
+                    parts.push(subject);
+                }
+                if let Some(sender) = reply.sender {
+                    parts.push(sender);
+                }
+                parts.push(reply.markdown);
+            }
+            parts.join("\n")
+        }
+        None => String::new(),
+    };
+    transaction.execute("DELETE FROM message_search WHERE rowid = ?1", [row_id])?;
+    transaction.execute(
+        "INSERT INTO message_search (rowid, message_id, subject, sender, content)
+         SELECT messages.rowid, messages.id, COALESCE(messages.subject, ''),
+                COALESCE(messages.sender, ''), ?1
+         FROM messages
+         WHERE messages.rowid = ?2",
+        params![searchable_body, row_id],
+    )?;
+    Ok(())
+}
+
+fn reindex_cached_messages(
+    transaction: &rusqlite::Transaction<'_>,
+) -> Result<(), MessageCacheError> {
+    let message_ids = {
+        let mut statement = transaction.prepare("SELECT id FROM messages ORDER BY rowid")?;
+        let rows = statement
+            .query_map([], |row| row.get::<_, String>(0))?
+            .collect::<Result<Vec<_>, _>>()?;
+        rows
+    };
+    for message_id in message_ids {
+        update_message_search_index(transaction, &message_id)?;
+    }
+    Ok(())
+}
+
 fn migrate(connection: &mut Connection) -> Result<(), MessageCacheError> {
     let mut version =
         connection.pragma_query_value(None, "user_version", |row| row.get::<_, i64>(0))?;
@@ -372,6 +509,30 @@ fn migrate(connection: &mut Connection) -> Result<(), MessageCacheError> {
                 )?;
                 transaction.commit()?;
                 version = 4;
+            }
+            4 => {
+                let transaction =
+                    connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+                transaction.execute_batch(
+                    "CREATE VIRTUAL TABLE message_search USING fts5(
+                       message_id UNINDEXED,
+                       subject,
+                       sender,
+                       content,
+                       tokenize = 'unicode61'
+                     );
+                     PRAGMA user_version = 5;",
+                )?;
+                transaction.commit()?;
+                version = 5;
+            }
+            5 => {
+                let transaction =
+                    connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+                reindex_cached_messages(&transaction)?;
+                transaction.execute_batch("PRAGMA user_version = 6;")?;
+                transaction.commit()?;
+                version = 6;
             }
             unsupported => {
                 return Err(MessageCacheError::UnsupportedSchemaVersion(unsupported));
@@ -468,12 +629,12 @@ mod tests {
     use super::{
         clear_cached_messages, clear_new_since_view_count, read_cached_message,
         read_cached_message_previews, read_new_since_view_count, remove_account_cache,
-        store_message, upsert_message_list,
+        search_cached_messages, store_message, upsert_message_list,
     };
     use rusqlite::Connection;
     use std::{fs, path::PathBuf};
     use uuid::Uuid;
-    use wilma_core::PrintableMessage;
+    use wilma_core::{PrintableMessage, PrintableMessageReply};
 
     fn test_directory() -> PathBuf {
         let directory =
@@ -548,7 +709,7 @@ mod tests {
         assert_eq!(summary.stored, 2);
         assert_eq!(summary.skipped, 1);
         assert_eq!(summary.total_cached, 2);
-        assert_eq!(schema_version, 4);
+        assert_eq!(schema_version, 6);
         assert_eq!(summary.new_messages, 0);
         assert_eq!(summary.new_since_view, 0);
         assert!(summary.baseline);
@@ -670,6 +831,126 @@ mod tests {
     }
 
     #[test]
+    fn searches_cached_message_metadata_and_printable_content_per_account() {
+        let directory = test_directory();
+        let account_id = Uuid::new_v4();
+        let other_account_id = Uuid::new_v4();
+        upsert_message_list(
+            &directory,
+            account_id,
+            r#"{"Messages":[{"Id":42,"Sender":"Teacher","Subject":"Biology project","TimeStamp":"2026-12-10"}]}"#,
+        )
+        .expect("cache message metadata");
+        store_message(
+            &directory,
+            account_id,
+            42,
+            &PrintableMessage {
+                subject: "Biology project".to_owned(),
+                sender: Some("Teacher".to_owned()),
+                recipients: vec!["Student".to_owned()],
+                sent_at: Some("2026-12-10".to_owned()),
+                markdown: "Describe the cell membrane and its function.".to_owned(),
+                replies: vec![PrintableMessageReply {
+                    subject: Some("Follow-up".to_owned()),
+                    sender: Some("Teacher".to_owned()),
+                    sent_at: None,
+                    markdown: "The phospholipid bilayer protects the cell.".to_owned(),
+                }],
+            },
+        )
+        .expect("cache full message body");
+
+        let results = search_cached_messages(&directory, account_id, "cell membrane")
+            .expect("search cached body");
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].id, "42");
+        assert_eq!(results[0].subject, "Biology project");
+        assert_eq!(results[0].sender, "Teacher");
+        assert!(results[0].excerpt.contains("cell membrane"));
+        assert!(!results[0].excerpt.contains("\"markdown\""));
+        assert!(
+            search_cached_messages(&directory, account_id, "phospholipid")
+                .expect("search cached reply")
+                .iter()
+                .any(|result| result.excerpt.contains("phospholipid"))
+        );
+        assert!(
+            search_cached_messages(&directory, account_id, "unknown phrase")
+                .expect("search missing message")
+                .is_empty()
+        );
+        assert!(
+            search_cached_messages(&directory, other_account_id, "cell membrane")
+                .expect("search another account")
+                .is_empty()
+        );
+
+        fs::remove_dir_all(directory).expect("remove test cache");
+    }
+
+    #[test]
+    fn rebuilds_legacy_json_search_index_with_readable_message_text() {
+        let directory = test_directory();
+        let account_id = Uuid::new_v4();
+        let message = PrintableMessage {
+            subject: "Biology project".to_owned(),
+            sender: Some("Teacher".to_owned()),
+            markdown: "The cell membrane is a phospholipid bilayer.".to_owned(),
+            ..PrintableMessage::default()
+        };
+        let serialized_message = serde_json::to_string(&message).expect("serialize message");
+        let connection = Connection::open(directory.join(format!("{account_id}.sqlite3")))
+            .expect("create schema-five cache");
+        connection
+            .execute_batch(
+                "CREATE TABLE messages (
+                   id TEXT PRIMARY KEY NOT NULL,
+                   sender TEXT,
+                   subject TEXT,
+                   timestamp TEXT,
+                   is_read INTEGER CHECK (is_read IS NULL OR is_read IN (0, 1))
+                 );
+                 CREATE TABLE message_bodies (
+                   message_id TEXT PRIMARY KEY NOT NULL,
+                   content TEXT NOT NULL
+                 );
+                 CREATE VIRTUAL TABLE message_search USING fts5(
+                   message_id UNINDEXED, subject, sender, content, tokenize = 'unicode61'
+                 );
+                 INSERT INTO messages (id, sender, subject) VALUES ('42', 'Teacher', 'Biology project');",
+            )
+            .expect("initialize legacy tables");
+        connection
+            .execute(
+                "INSERT INTO message_bodies (message_id, content) VALUES ('42', ?1)",
+                [&serialized_message],
+            )
+            .expect("store legacy printable message");
+        connection
+            .execute(
+                "INSERT INTO message_search (rowid, message_id, subject, sender, content)
+                 VALUES (1, '42', 'Biology project', 'Teacher', ?1)",
+                [&serialized_message],
+            )
+            .expect("index legacy serialized message");
+        connection
+            .pragma_update(None, "user_version", 5)
+            .expect("set legacy schema version");
+        drop(connection);
+
+        let results = search_cached_messages(&directory, account_id, "phospholipid")
+            .expect("search after reindexing legacy cache");
+        assert_eq!(results.len(), 1);
+        assert_eq!(
+            results[0].excerpt,
+            "The cell membrane is a phospholipid bilayer."
+        );
+        assert!(!results[0].excerpt.contains("\"markdown\""));
+        fs::remove_dir_all(directory).expect("remove test cache");
+    }
+
+    #[test]
     fn upgrades_existing_cache_without_counting_old_messages_as_new() {
         let directory = test_directory();
         let account_id = Uuid::new_v4();
@@ -704,7 +985,7 @@ mod tests {
         let schema_version = connection
             .pragma_query_value(None, "user_version", |row| row.get::<_, i64>(0))
             .expect("read upgraded schema version");
-        assert_eq!(schema_version, 4);
+        assert_eq!(schema_version, 6);
         drop(connection);
         fs::remove_dir_all(directory).expect("remove test cache");
     }
@@ -743,7 +1024,7 @@ mod tests {
         let version = connection
             .pragma_query_value(None, "user_version", |row| row.get::<_, i64>(0))
             .expect("read migrated schema version");
-        assert_eq!(version, 4);
+        assert_eq!(version, 6);
         drop(connection);
         fs::remove_dir_all(directory).expect("remove test cache");
     }
@@ -755,7 +1036,7 @@ mod tests {
         let connection = Connection::open(directory.join(format!("{account_id}.sqlite3")))
             .expect("create future-version database");
         connection
-            .pragma_update(None, "user_version", 5)
+            .pragma_update(None, "user_version", 7)
             .expect("set future schema version");
         drop(connection);
 

@@ -228,6 +228,14 @@ export interface WilmaPrintableMessageReply {
   markdown: string;
 }
 
+export interface CachedMessageSearchResult {
+  id: string;
+  subject: string;
+  sender: string;
+  timestamp: string | null;
+  excerpt: string;
+}
+
 export interface WilmaBulletin {
   id: number;
   title: string;
@@ -374,6 +382,13 @@ export function getNativeMessage(
   return invoke<WilmaPrintableMessage>("get_native_message", { id, messageId });
 }
 
+export function searchCachedMessages(
+  id: string,
+  query: string,
+): Promise<CachedMessageSearchResult[]> {
+  return invoke<CachedMessageSearchResult[]>("search_cached_messages", { id, query });
+}
+
 export function getNativeBulletins(id: string): Promise<WilmaBulletin[]> {
   return invoke<WilmaBulletin[]>("get_native_bulletins", { id });
 }
@@ -391,6 +406,10 @@ export function getNativeOverview(id: string): Promise<WilmaOverview> {
 
 export function getNativeSchedule(id: string, date: string): Promise<WilmaWeekSchedule> {
   return invoke<WilmaWeekSchedule>("get_native_schedule", { id, date });
+}
+
+export function saveCalendar(calendar: string): Promise<boolean> {
+  return invoke<boolean>("save_calendar", { calendar });
 }
 
 export function getNativeAttendance(

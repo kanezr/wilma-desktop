@@ -19,6 +19,7 @@ use tauri::{
     WindowEvent,
 };
 use tauri_plugin_autostart::ManagerExt as AutostartManagerExt;
+use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_notification::NotificationExt;
 use thiserror::Error;
 use time::OffsetDateTime;
@@ -61,6 +62,8 @@ pub enum AppError {
     UnauthorizedWebview,
     #[error("The main application window is unavailable.")]
     MainWindowUnavailable,
+    #[error("The selected calendar export path is invalid: {0}")]
+    InvalidCalendarExportPath(String),
     #[error("Could not finish saving the account because cleanup also failed: {0}")]
     AddRollbackFailed(String),
     #[error("Could not restore the previous language settings: {0}")]
@@ -603,6 +606,29 @@ pub async fn get_accounts(
         language: store.language,
         notice_acknowledged: store.notice_acknowledged,
     })
+}
+
+#[tauri::command]
+pub async fn save_calendar(
+    app: AppHandle,
+    webview: Webview,
+    calendar: String,
+) -> Result<bool, AppError> {
+    ensure_shell(&webview)?;
+    let Some(path) = app
+        .dialog()
+        .file()
+        .add_filter("iCalendar", &["ics"])
+        .set_file_name("wilma-calendar.ics")
+        .blocking_save_file()
+    else {
+        return Ok(false);
+    };
+    let path = path
+        .into_path()
+        .map_err(|error| AppError::InvalidCalendarExportPath(error.to_string()))?;
+    fs::write(path, calendar)?;
+    Ok(true)
 }
 
 #[tauri::command]

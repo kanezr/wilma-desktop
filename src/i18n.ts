@@ -17,6 +17,7 @@ void i18n.use(initReactI18next).init({
         tagline: "Your school, at a glance",
         nav: {
           home: "Home",
+          search: "Search",
           messages: "Messages",
           schedule: "Schedule",
           homework: "Homework",
@@ -26,6 +27,23 @@ void i18n.use(initReactI18next).init({
           announcements: "Announcements",
           courses: "Courses",
           settings: "Settings",
+        },
+        fullTextSearch: {
+          queryLabel: "Search school content",
+          placeholder: "Search words or phrases",
+          search: "Search",
+          searching: "Searching…",
+          help: "Search cached messages and load announcements and homework from Wilma for the active account. Searching announcement details may take a little while.",
+          desktopRequired: "Sign in from the desktop app to search school content.",
+          partialResults: "Some content could not be searched. Results may be incomplete.",
+          error: "Search could not load school content. Check your connection and try again.",
+          resultCount: "{{count}} results for “{{query}}”",
+          noResults: "No matches found.",
+          categories: {
+            message: "Messages",
+            announcement: "Announcements",
+            homework: "Homework",
+          },
         },
         homeTitle: "A clearer view of your school day",
         homeDescription:
@@ -197,10 +215,13 @@ void i18n.use(initReactI18next).init({
           sentAt: "Sent",
           replies: "Replies",
           preview: "Cached preview",
-          readNoticeTitle: "Opening a message marks it as read",
+          readNoticeTitle: "Opening an unread message marks it as read",
           readNoticeBody:
-            "Wilma changes the read status when a message is opened. This cannot be undone. Messages are never opened in the background.",
+            "Opening an unread message marks it as read, and this cannot be undone. This confirmation appears before opening both read and unread messages. Messages are never opened in the background.",
           continueToMessage: "Open message",
+          neverShowReadNotice: "Never show again",
+          readNoticePreferenceError:
+            "Could not save this preference. This confirmation will continue to appear.",
           cancel: "Cancel",
           loadError: "This message could not be loaded.",
           unknownStructure:
@@ -265,6 +286,12 @@ void i18n.use(initReactI18next).init({
           diagnosticsCopyFailed: "Could not copy diagnostics.",
           skippedLessons_one: "{{count}} invalid lesson was skipped.",
           skippedLessons_other: "{{count}} invalid lessons were skipped.",
+          exportCalendar: "Export calendar",
+          exportingCalendar: "Preparing calendar…",
+          calendarExported: "Calendar file saved. Import the .ics file into Google Calendar or Outlook.",
+          calendarExportFailed: "Could not export the calendar. Check your connection and try again.",
+          exam: "Exam",
+          homework: "Homework",
         },
         attendance: {
           loading: "Loading attendance…",
@@ -563,6 +590,7 @@ void i18n.use(initReactI18next).init({
         tagline: "Koulupäiväsi yhdellä silmäyksellä",
         nav: {
           home: "Etusivu",
+          search: "Haku",
           messages: "Viestit",
           schedule: "Lukujärjestys",
           homework: "Läksyt",
@@ -572,6 +600,23 @@ void i18n.use(initReactI18next).init({
           announcements: "Tiedotteet",
           courses: "Kurssit",
           settings: "Asetukset",
+        },
+        fullTextSearch: {
+          queryLabel: "Hae koulutietoja",
+          placeholder: "Hae sanoilla tai ilmauksilla",
+          search: "Hae",
+          searching: "Haetaan…",
+          help: "Haku käyttää välimuistissa olevia viestejä ja lataa tiedotteet sekä läksyt Wilman aktiiviselta tililtä. Tiedotteiden sisällön haku voi kestää hetken.",
+          desktopRequired: "Kirjaudu työpöytäsovelluksessa hakeaksesi koulutietoja.",
+          partialResults: "Kaikkea sisältöä ei voitu hakea. Tulokset voivat olla puutteellisia.",
+          error: "Koulutietojen lataaminen hakua varten epäonnistui. Tarkista yhteys ja yritä uudelleen.",
+          resultCount: "{{count}} tulosta haulle ”{{query}}”",
+          noResults: "Osumia ei löytynyt.",
+          categories: {
+            message: "Viestit",
+            announcement: "Tiedotteet",
+            homework: "Läksyt",
+          },
         },
         homeTitle: "Selkeämpi näkymä koulupäivääsi",
         homeDescription:
@@ -744,10 +789,13 @@ void i18n.use(initReactI18next).init({
           sentAt: "Lähetetty",
           replies: "Vastaukset",
           preview: "Tallennettu esikatselu",
-          readNoticeTitle: "Viestin avaaminen merkitsee sen luetuksi",
+          readNoticeTitle: "Lukemattoman viestin avaaminen merkitsee sen luetuksi",
           readNoticeBody:
-            "Wilma muuttaa viestin lukutilan, kun viesti avataan. Tätä ei voi perua. Viestejä ei avata taustalla.",
+            "Lukemattoman viestin avaamista ei voi perua. Vahvistus näytetään ennen sekä luetun että lukemattoman viestin avaamista. Viestejä ei avata taustalla.",
           continueToMessage: "Avaa viesti",
+          neverShowReadNotice: "Älä näytä enää",
+          readNoticePreferenceError:
+            "Asetusta ei voitu tallentaa. Vahvistus näytetään jatkossakin.",
           cancel: "Peruuta",
           loadError: "Viestin lataaminen epäonnistui.",
           unknownStructure:
@@ -812,6 +860,12 @@ void i18n.use(initReactI18next).init({
           diagnosticsCopyFailed: "Diagnostiikan kopiointi epäonnistui.",
           skippedLessons_one: "{{count}} virheellinen oppitunti ohitettiin.",
           skippedLessons_other: "{{count}} virheellistä oppituntia ohitettiin.",
+          exportCalendar: "Vie kalenteriin",
+          exportingCalendar: "Valmistellaan kalenteria…",
+          calendarExported: "Kalenteritiedosto tallennettu. Tuo .ics-tiedosto Google Kalenteriin tai Outlookiin.",
+          calendarExportFailed: "Kalenterin vienti epäonnistui. Tarkista yhteys ja yritä uudelleen.",
+          exam: "Koe",
+          homework: "Läksy",
         },
         attendance: {
           loading: "Ladataan läsnäolotietoja…",

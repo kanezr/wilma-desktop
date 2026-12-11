@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import {
   Activity,
   ArrowUpRight,
@@ -29,6 +29,10 @@ import type {
 } from "../lib/tauri";
 import { useAppStore } from "./store";
 import { useAppearanceStore } from "../theme/appearanceStore";
+
+const SearchPage = lazy(() =>
+  import("./SearchPage").then((module) => ({ default: module.SearchPage })),
+);
 
 type SummaryData = {
   overview: WilmaOverview | null;
@@ -348,6 +352,9 @@ export function Dashboard({ onNavigate }: { onNavigate: (path: string) => void }
       {!isDesktopApp() ? (
         <p className="browser-preview-note">{t("browserPreviewData")}</p>
       ) : null}
+      <Suspense fallback={<div className="coming-soon-card">{t("fullTextSearch.searching")}</div>}>
+        <SearchPage accountId={accountId} />
+      </Suspense>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   BookOpen,
@@ -50,6 +51,15 @@ type DiagnosticCause =
   | "unsupportedBulletin"
   | "unknown";
 
+interface SchoolDataRouteState {
+  searchAnnouncementId?: number;
+  searchHomework?: {
+    date: string;
+    row: number;
+    groupId: number | null;
+  };
+}
+
 const pageIcons = {
   homework: BookOpen,
   exams: ClipboardCheck,
@@ -91,6 +101,10 @@ function sortByDate<T extends { date: string }>(items: T[]): T[] {
       ? a.date.localeCompare(b.date)
       : b.date.localeCompare(a.date);
   });
+}
+
+function homeworkDomId(item: WilmaHomework): string {
+  return `homework-result-${item.group_id ?? "none"}-${item.row}-${item.date}`;
 }
 
 function isGraded(exam: WilmaExam): boolean {
@@ -196,6 +210,9 @@ export function SchoolDataPage({
   schoolUrl: string | null;
 }) {
   const { t, i18n } = useTranslation();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const routeState = location.state as SchoolDataRouteState | null;
   const [overview, setOverview] = useState<WilmaOverview | null>(null);
   const [bulletins, setBulletins] = useState<WilmaBulletin[] | null>(null);
   const [selectedBulletinId, setSelectedBulletinId] = useState<number | null>(null);
@@ -209,6 +226,7 @@ export function SchoolDataPage({
   const [dateFilter, setDateFilter] = useState<DateFilter>("all");
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
+  const [highlightedHomeworkId, setHighlightedHomeworkId] = useState<string | null>(null);
   const Icon = pageIcons[kind];
 
   useEffect(() => {
@@ -297,6 +315,48 @@ export function SchoolDataPage({
   );
   const courses = overview?.courses ?? [];
   const bulletinSections = bulletinsBySection(bulletins ?? []);
+
+  useEffect(() => {
+    const announcementId = routeState?.searchAnnouncementId;
+    if (
+      kind === "announcements" &&
+      bulletins &&
+      typeof announcementId === "number" &&
+      Number.isSafeInteger(announcementId)
+    ) {
+      setSelectedBulletinId(announcementId);
+      navigate(location.pathname, { replace: true, state: null });
+      return;
+    }
+
+    const target = routeState?.searchHomework;
+    if (kind !== "homework" || !overview || !target) return;
+
+    setDateFilter("all");
+    const homework = allHomework.find((item) =>
+      item.date === target.date &&
+      item.row === target.row &&
+      item.group_id === target.groupId,
+    );
+    navigate(location.pathname, { replace: true, state: null });
+    if (!homework) return;
+
+    const targetId = homeworkDomId(homework);
+    setHighlightedHomeworkId(targetId);
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(targetId)?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [allHomework, bulletins, kind, location.pathname, navigate, overview, routeState]);
+
+  useEffect(() => {
+    if (!highlightedHomeworkId) return;
+    const timeout = window.setTimeout(() => setHighlightedHomeworkId(null), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [highlightedHomeworkId]);
 
   const copyDiagnostics = async (
     failure: unknown = error,
@@ -404,7 +464,11 @@ export function SchoolDataPage({
             homework.length ? (
               <div className="school-data-card-grid">
                 {homework.map((item, index) => (
-                  <article className="school-data-card homework-card" key={`${item.group_id ?? "none"}-${item.row}-${item.date}-${index}`}>
+                  <article
+                    className={`school-data-card homework-card ${highlightedHomeworkId === homeworkDomId(item) ? "is-search-result" : ""}`}
+                    id={homeworkDomId(item)}
+                    key={`${item.group_id ?? "none"}-${item.row}-${item.date}-${index}`}
+                  >
                     <div className="school-data-card-meta">
                       <span className={`school-data-status is-${dateStatus(item.date)}`}>
                         {t(`schoolData.${dateStatus(item.date)}`)}

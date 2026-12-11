@@ -139,6 +139,8 @@ pub enum NativeError {
     InvalidDate,
     #[error("Choose a supported attendance range with valid date values.")]
     InvalidAttendanceRange,
+    #[error("Enter a search query of 1 to 200 characters.")]
+    InvalidSearchQuery,
 }
 
 impl Serialize for NativeError {
@@ -308,6 +310,30 @@ pub async fn get_native_message(
     .map_err(AppError::from)?;
 
     Ok(message)
+}
+
+#[tauri::command]
+pub async fn search_cached_messages(
+    webview: Webview,
+    state: State<'_, AppState>,
+    id: String,
+    query: String,
+) -> Result<Vec<crate::message_cache::CachedMessageSearchResult>, NativeError> {
+    accounts::ensure_shell(&webview)?;
+    let id = parse_account_id(&id)?;
+    state.account_url(id).await?;
+    if query.trim().is_empty() || query.chars().count() > 200 {
+        return Err(NativeError::InvalidSearchQuery);
+    }
+
+    let cache_dir = state.message_cache_dir();
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::message_cache::search_cached_messages(&cache_dir, id, &query)
+    })
+    .await
+    .map_err(|error| AppError::MessageCacheTaskFailed(error.to_string()))?
+    .map_err(AppError::from)
+    .map_err(NativeError::from)
 }
 
 #[tauri::command]
