@@ -70,14 +70,19 @@ Wilma website instead.
 ## Notifications and the system tray
 
 Closing the window keeps Wilma Desktop running in the system tray by default.
-Choose **Quit** from the tray menu to exit, or change **Minimize to tray on
-close** in **Settings → Notifications & tray**.
+Click the Wilma tray icon to open a custom Wilma-styled quick-look popup with
+today's remaining lessons, a countdown to the next lesson, and the active
+account's unread message count. It also lets you switch accounts, pause
+notifications, open Wilma, or quit. The timetable and unread count refresh every
+few minutes. The Wilma-blue tray icon shows a badge for newly detected messages.
+Change **Minimize to tray on close** in **Settings → Notifications & tray**.
 
 The app checks for new messages periodically while you are signed in. You can
 turn notifications off globally or for individual accounts, pause them, or set
 quiet hours. Notification text shows the account name and message count, not
 the message subject or contents. The tray count is for new messages detected
-since you last opened Messages; it is not a guaranteed unread count.
+since you last opened Messages; it is not the same as the unread count shown in
+the quick-look popup.
 Enable **Start with Windows and open in the tray** in **Settings → Notifications
 & tray** to let Wilma Desktop run in the background after you sign in. This is
 off by default. Keep **Remember me** enabled on accounts you want checked for

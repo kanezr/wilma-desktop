@@ -26,6 +26,45 @@ pub struct NativeState {
     restore_attempts: Mutex<HashMap<Uuid, RestoreAttempt>>,
 }
 
+pub(crate) async fn tray_quick_look(
+    state: &NativeState,
+    id: Uuid,
+    date: NaiveDate,
+) -> Result<
+    (
+        Result<WeekSchedule, NativeError>,
+        Result<usize, NativeError>,
+    ),
+    NativeError,
+> {
+    let session = required_session(state, id).await?;
+    let mut session = session.lock().await;
+    check_session(&session)?;
+
+    let role = selected_role(&session);
+    let user_id = selected_user_id(&session);
+    let schedule = if let Some(role) = role {
+        session.client.get_schedule_for_student(date, &role).await
+    } else {
+        session.client.get_schedule(date, user_id.as_deref()).await
+    };
+    let schedule = complete_request(&mut session, schedule);
+
+    let messages = session
+        .client
+        .get_messages(MessageFolder::Inbox, user_id.as_deref())
+        .await;
+    let unread_count = complete_request(&mut session, messages).map(|messages| {
+        messages
+            .messages
+            .iter()
+            .filter(|message| message.is_unread())
+            .count()
+    });
+
+    Ok((schedule, unread_count))
+}
+
 fn delete_credentials(id: Uuid) -> Result<(), KeyringError> {
     let entry = Entry::new(KEYRING_SERVICE, &id.to_string())?;
     match entry.delete_credential() {
@@ -154,6 +193,7 @@ impl Serialize for NativeError {
 
 #[tauri::command]
 pub async fn authenticate_native_account(
+    app: AppHandle,
     webview: Webview,
     state: State<'_, AppState>,
     native_state: State<'_, NativeState>,
@@ -171,11 +211,16 @@ pub async fn authenticate_native_account(
     if !remember_me {
         delete_credentials(id).map_err(|error| NativeError::CredentialStore(error.to_string()))?;
     }
-    authenticate_and_cache(&native_state, id, &url, username, password, remember_me).await
+    let response =
+        authenticate_and_cache(&native_state, id, &url, username, password, remember_me).await?;
+    drop(_login_guard);
+    accounts::refresh_tray_after_session_change(&app, id);
+    Ok(response)
 }
 
 #[tauri::command]
 pub async fn login_native_account(
+    app: AppHandle,
     webview: Webview,
     state: State<'_, AppState>,
     native_state: State<'_, NativeState>,
@@ -185,18 +230,23 @@ pub async fn login_native_account(
     let id = parse_account_id(&id)?;
     let url = state.account_url(id).await?;
     if let Some(session) = cached_session(&native_state, id).await {
-        return login_response(&session).await;
+        let response = login_response(&session).await?;
+        accounts::refresh_tray_after_session_change(&app, id);
+        return Ok(response);
     }
 
     if !restore_remembered_session(&native_state, id, &url).await? {
         return Err(NativeError::CredentialsMissing);
     }
     let session = required_session(&native_state, id).await?;
-    login_response(&session).await
+    let response = login_response(&session).await?;
+    accounts::refresh_tray_after_session_change(&app, id);
+    Ok(response)
 }
 
 #[tauri::command]
 pub async fn set_native_role(
+    app: AppHandle,
     webview: Webview,
     native_state: State<'_, NativeState>,
     id: String,
@@ -205,12 +255,16 @@ pub async fn set_native_role(
     accounts::ensure_shell(&webview)?;
     let id = parse_account_id(&id)?;
     let session = required_session(&native_state, id).await?;
-    let mut session = session.lock().await;
-    if role_index >= session.roles.len() {
-        return Err(NativeError::RoleNotFound);
-    }
-    session.selected_role = Some(role_index);
-    Ok(response_for(&session))
+    let response = {
+        let mut session = session.lock().await;
+        if role_index >= session.roles.len() {
+            return Err(NativeError::RoleNotFound);
+        }
+        session.selected_role = Some(role_index);
+        response_for(&session)
+    };
+    accounts::refresh_tray_after_session_change(&app, id);
+    Ok(response)
 }
 
 #[tauri::command]

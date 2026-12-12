@@ -2,6 +2,15 @@
 
 Notable changes to Wilma Desktop are documented here.
 
+## Unreleased
+
+### Added
+- Show today's remaining lessons, next-lesson countdown, and unread message
+  count in the tray quick-look popup, with a custom Wilma-blue icon and unread
+  badge.
+- Replace the native Windows tray menu with a custom, localized Wilma popup
+  containing account switching and notification controls.
+
 ## 1.4.0 - 2026-12-11
 
 ### Added

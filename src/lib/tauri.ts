@@ -15,6 +15,38 @@ export interface AccountsResponse {
   noticeAcknowledged: boolean;
 }
 
+export interface TrayQuickLookLesson {
+  start: string;
+  end: string;
+  subject: string;
+  rooms: string[];
+}
+
+export interface TrayPopupAccount {
+  id: string;
+  label: string;
+}
+
+export interface TrayPopupData {
+  language: Language;
+  accounts: TrayPopupAccount[];
+  activeId: string | null;
+  online: boolean;
+  expiredAccountIds: string[];
+  lessons: TrayQuickLookLesson[] | null;
+  unreadCount: number | null;
+  notificationsPaused: boolean;
+  minimizeToTray: boolean;
+}
+
+export type TrayPopupAction =
+  | { type: "close" }
+  | { type: "open" }
+  | { type: "quit" }
+  | { type: "selectAccount"; accountId: string }
+  | { type: "toggleNotifications" }
+  | { type: "toggleMinimizeToTray" };
+
 export interface NotificationAccountSetting {
   id: string;
   label: string;
@@ -306,6 +338,14 @@ export function isDesktopApp(): boolean {
 
 export function getAccounts(): Promise<AccountsResponse> {
   return invoke<AccountsResponse>("get_accounts");
+}
+
+export function getTrayPopupData(): Promise<TrayPopupData> {
+  return invoke<TrayPopupData>("get_tray_popup_data");
+}
+
+export function trayPopupAction(action: TrayPopupAction): Promise<void> {
+  return invoke<void>("tray_popup_action", { action });
 }
 
 export function setLanguage(language: Language): Promise<AccountsResponse> {

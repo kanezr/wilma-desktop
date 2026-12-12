@@ -9,14 +9,14 @@ use std::{
     time::{Duration, Instant},
 };
 
+use chrono::{Local, NaiveDate, NaiveTime};
 use serde::{Deserialize, Serialize};
 use tauri::{
     async_runtime::Mutex,
     image::Image,
-    menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Emitter, EventTarget, Manager, State, Webview, WebviewBuilder, WebviewUrl, Window,
-    WindowEvent,
+    AppHandle, Emitter, EventTarget, Manager, PhysicalPosition, State, Webview, WebviewBuilder,
+    WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window, WindowEvent,
 };
 use tauri_plugin_autostart::ManagerExt as AutostartManagerExt;
 use tauri_plugin_dialog::DialogExt;
@@ -29,6 +29,7 @@ use uuid::Uuid;
 const INITIAL_WINDOW_WIDTH: f64 = 1200.0;
 const INITIAL_WINDOW_HEIGHT: f64 = 800.0;
 const MAX_ACCOUNT_LABEL_CHARS: usize = 120;
+const TRAY_POPUP_LABEL: &str = "tray-quick-look";
 
 #[derive(Debug, Error)]
 pub enum AppError {
@@ -78,10 +79,10 @@ pub enum AppError {
     Autostart(String),
     #[error("Windows startup registration rollback failed after saving settings failed: {0}")]
     AutostartRollback(String),
-    #[error("The application icon could not be loaded for the system tray.")]
-    MissingTrayIcon,
     #[error("The local tray icon state is unavailable.")]
     TrayStateUnavailable,
+    #[error("The tray quick-look window is unavailable.")]
+    TrayPopupUnavailable,
     #[error("The operating system credential manager failed: {0}")]
     CredentialStore(String),
     #[error("Enter a quiet-hours time in 24-hour HH:MM format.")]
@@ -165,6 +166,64 @@ pub struct AppState {
     message_poller: crate::message_polling::MessagePoller,
     minimize_to_tray: AtomicBool,
     tray_icon: StdMutex<Option<TrayIcon>>,
+    tray_quick_look: Mutex<TrayQuickLookCache>,
+}
+
+#[derive(Default)]
+struct TrayQuickLookCache {
+    account_id: Option<Uuid>,
+    date: Option<NaiveDate>,
+    refreshed_at: Option<Instant>,
+    retry_after: Option<Duration>,
+    awaiting_session: bool,
+    snapshot: Option<TrayQuickLook>,
+}
+
+#[derive(Clone)]
+struct TrayQuickLook {
+    lessons: Option<Vec<TrayQuickLookLesson>>,
+    unread_count: Option<usize>,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct TrayQuickLookLesson {
+    start: NaiveTime,
+    end: NaiveTime,
+    subject: String,
+    rooms: Vec<String>,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct TrayPopupAccount {
+    id: Uuid,
+    label: String,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TrayPopupData {
+    language: Language,
+    accounts: Vec<TrayPopupAccount>,
+    active_id: Option<Uuid>,
+    online: bool,
+    expired_account_ids: Vec<Uuid>,
+    lessons: Option<Vec<TrayQuickLookLesson>>,
+    unread_count: Option<usize>,
+    notifications_paused: bool,
+    minimize_to_tray: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "type", rename_all = "camelCase")]
+pub enum TrayPopupAction {
+    Close,
+    Open,
+    Quit,
+    SelectAccount { account_id: Uuid },
+    ToggleNotifications,
+    ToggleMinimizeToTray,
 }
 
 impl AppState {
@@ -452,7 +511,6 @@ pub fn setup(app: &mut tauri::App, started_from_autostart: bool) -> Result<(), A
         appearance: settings.appearance,
         appearance_libraries: settings.appearance_libraries,
     };
-    let language = store.language;
     let notification_preferences = store.notification_preferences.clone();
     let minimize_to_tray = notification_preferences.minimize_to_tray;
     let start_hidden = started_from_autostart && notification_preferences.start_with_windows;
@@ -489,6 +547,7 @@ pub fn setup(app: &mut tauri::App, started_from_autostart: bool) -> Result<(), A
         message_poller: crate::message_polling::MessagePoller::default(),
         minimize_to_tray: AtomicBool::new(minimize_to_tray),
         tray_icon: StdMutex::new(None),
+        tray_quick_look: Mutex::new(TrayQuickLookCache::default()),
     }) {
         return Err(AppError::InvalidAccountStore);
     }
@@ -538,37 +597,64 @@ pub fn setup(app: &mut tauri::App, started_from_autostart: bool) -> Result<(), A
         window.inner_size()?.to_logical(window.scale_factor()?);
     window.add_child(shell, tauri::LogicalPosition::new(0.0, 0.0), shell_size)?;
 
-    let tray_menu = build_tray_menu(
-        app.handle(),
-        language,
-        &accounts,
-        &notification_preferences,
-        &HashMap::new(),
-        &HashSet::new(),
-        true,
-    )?;
-    let tray_icon = TrayIconBuilder::with_id("wilma-tray")
-        .icon(badged_tray_image(app.handle(), 0)?)
-        .tooltip("Wilma Desktop")
-        .menu(&tray_menu)
-        .show_menu_on_left_click(false)
-        .on_menu_event(|app, event| {
-            handle_tray_menu_event(app, event.id().as_ref().to_owned());
-        })
-        .on_tray_icon_event(|tray, event| {
-            if matches!(
-                event,
-                TrayIconEvent::Click {
-                    button: MouseButton::Left,
-                    button_state: MouseButtonState::Up,
-                    ..
-                } | TrayIconEvent::DoubleClick {
-                    button: MouseButton::Left,
-                    ..
-                }
-            ) {
-                show_main_window(tray.app_handle());
+    let tray_popup = WebviewWindowBuilder::new(
+        app,
+        TRAY_POPUP_LABEL,
+        WebviewUrl::App("index.html?tray".into()),
+    )
+    .title("Wilma Desktop")
+    .inner_size(380.0, 560.0)
+    .min_inner_size(340.0, 420.0)
+    .max_inner_size(440.0, 680.0)
+    .decorations(false)
+    .always_on_top(true)
+    .skip_taskbar(true)
+    .resizable(false)
+    .visible(false)
+    .build()?;
+    tray_popup.hide()?;
+    let popup_for_events = tray_popup.clone();
+    let popup_app = app.handle().clone();
+    tray_popup.on_window_event(move |event| match event {
+        WindowEvent::Focused(false) => {
+            if let Err(error) = popup_for_events.hide() {
+                emit_native_status(
+                    &popup_app,
+                    format!("Could not hide the tray quick-look: {error}"),
+                );
             }
+        }
+        WindowEvent::CloseRequested { api, .. } => {
+            api.prevent_close();
+            if let Err(error) = popup_for_events.hide() {
+                emit_native_status(
+                    &popup_app,
+                    format!("Could not close the tray quick-look: {error}"),
+                );
+            }
+        }
+        _ => {}
+    });
+    let tray_icon = TrayIconBuilder::with_id("wilma-tray")
+        .icon(badged_tray_image(0))
+        .tooltip("Wilma Desktop")
+        .on_tray_icon_event(|tray, event| match event {
+            TrayIconEvent::Click {
+                position,
+                button,
+                button_state: MouseButtonState::Up,
+                ..
+            } if matches!(button, MouseButton::Left | MouseButton::Right) => {
+                toggle_tray_popup(tray.app_handle(), position);
+            }
+            TrayIconEvent::DoubleClick {
+                position,
+                button: MouseButton::Left,
+                ..
+            } => {
+                show_tray_popup(tray.app_handle(), position);
+            }
+            _ => {}
         })
         .build(app)?;
     {
@@ -580,6 +666,7 @@ pub fn setup(app: &mut tauri::App, started_from_autostart: bool) -> Result<(), A
     }
 
     start_message_poll_scheduler(app.handle().clone());
+    start_tray_refresh_scheduler(app.handle().clone());
     let tray_app = app.handle().clone();
     tauri::async_runtime::spawn(async move {
         let state = tray_app.state::<AppState>();
@@ -606,6 +693,79 @@ pub async fn get_accounts(
         language: store.language,
         notice_acknowledged: store.notice_acknowledged,
     })
+}
+
+#[tauri::command]
+pub async fn get_tray_popup_data(
+    app: AppHandle,
+    webview: Webview,
+    state: State<'_, AppState>,
+) -> Result<TrayPopupData, AppError> {
+    ensure_tray_popup(&webview)?;
+    let (accounts, active_id, language, preferences) = {
+        let store = state.store.lock().await;
+        (
+            store.accounts.clone(),
+            store.active_id,
+            store.language,
+            store.notification_preferences.clone(),
+        )
+    };
+    let quick_look =
+        refresh_tray_quick_look(&app, &state, active_id, Local::now().date_naive()).await;
+    let account_ids = accounts
+        .iter()
+        .map(|account| account.id)
+        .collect::<Vec<_>>();
+    let (online, expired_accounts) = state.message_poller.status(&account_ids).await;
+    Ok(TrayPopupData {
+        language,
+        accounts: accounts
+            .into_iter()
+            .map(|account| TrayPopupAccount {
+                id: account.id,
+                label: account.label,
+            })
+            .collect(),
+        active_id,
+        online,
+        expired_account_ids: expired_accounts.into_iter().collect(),
+        lessons: quick_look
+            .as_ref()
+            .and_then(|quick_look| quick_look.lessons.clone()),
+        unread_count: quick_look.and_then(|quick_look| quick_look.unread_count),
+        notifications_paused: preferences.paused,
+        minimize_to_tray: preferences.minimize_to_tray,
+    })
+}
+
+#[tauri::command]
+pub async fn tray_popup_action(
+    app: AppHandle,
+    webview: Webview,
+    state: State<'_, AppState>,
+    action: TrayPopupAction,
+) -> Result<(), AppError> {
+    ensure_tray_popup(&webview)?;
+    match action {
+        TrayPopupAction::Close => hide_tray_popup(&app)?,
+        TrayPopupAction::Open => {
+            hide_tray_popup(&app)?;
+            show_main_window(&app);
+        }
+        TrayPopupAction::Quit => app.exit(0),
+        TrayPopupAction::SelectAccount { account_id } => {
+            hide_tray_popup(&app)?;
+            select_account_from_tray(&app, &state, account_id).await?;
+        }
+        TrayPopupAction::ToggleNotifications => {
+            toggle_tray_preference(&app, &state, "tray-pause-notifications").await?;
+        }
+        TrayPopupAction::ToggleMinimizeToTray => {
+            toggle_tray_preference(&app, &state, "tray-minimize-to-tray").await?;
+        }
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -1599,40 +1759,6 @@ pub(crate) fn show_main_window(app: &AppHandle) {
     }
 }
 
-fn handle_tray_menu_event(app: &AppHandle, event_id: String) {
-    match event_id.as_str() {
-        "tray-open" => show_main_window(app),
-        "tray-quit" => app.exit(0),
-        "tray-pause-notifications" | "tray-minimize-to-tray" => {
-            let app = app.clone();
-            tauri::async_runtime::spawn(async move {
-                let state = app.state::<AppState>();
-                let result = toggle_tray_preference(&app, &state, event_id.as_str()).await;
-                if let Err(error) = result {
-                    emit_native_status(&app, format!("Could not update tray settings: {error}"));
-                }
-            });
-        }
-        id if id.starts_with("tray-account-") => {
-            let Ok(account_id) = Uuid::parse_str(&id["tray-account-".len()..]) else {
-                return;
-            };
-            let app = app.clone();
-            tauri::async_runtime::spawn(async move {
-                let state = app.state::<AppState>();
-                let result = select_account_from_tray(&app, &state, account_id).await;
-                if let Err(error) = result {
-                    emit_native_status(
-                        &app,
-                        format!("Could not open the selected account: {error}"),
-                    );
-                }
-            });
-        }
-        _ => {}
-    }
-}
-
 async fn select_account_from_tray(
     app: &AppHandle,
     state: &AppState,
@@ -1684,123 +1810,15 @@ async fn toggle_tray_preference(
     Ok(())
 }
 
-fn build_tray_menu(
-    app: &AppHandle,
-    language: Language,
-    accounts: &[Account],
-    preferences: &NotificationPreferences,
-    counts: &HashMap<Uuid, u64>,
-    expired_accounts: &HashSet<Uuid>,
-    online: bool,
-) -> Result<Menu<tauri::Wry>, AppError> {
-    let (open_label, sign_in_again, offline_label, pause_label, tray_label, quit_label) =
-        match language {
-            Language::En => (
-                "Open",
-                "Sign in again",
-                "Offline",
-                "Pause notifications",
-                "Minimize to tray on close",
-                "Quit",
-            ),
-            Language::Fi => (
-                "Avaa",
-                "Kirjaudu uudelleen",
-                "Ei verkkoyhteyttä",
-                "Keskeytä ilmoitukset",
-                "Sulje ilmaisinalueelle",
-                "Lopeta",
-            ),
-            Language::Sv => (
-                "Öppna",
-                "Logga in igen",
-                "Offline",
-                "Pausa aviseringar",
-                "Minimera till aktivitetsfältet när fönstret stängs",
-                "Avsluta",
-            ),
-        };
-    let menu = Menu::new(app)?;
-    menu.append(&MenuItem::with_id(
-        app,
-        "tray-open",
-        open_label,
-        true,
-        None::<&str>,
-    )?)?;
-    menu.append(&PredefinedMenuItem::separator(app)?)?;
-
-    for account in accounts {
-        let status = if expired_accounts.contains(&account.id) {
-            sign_in_again.to_owned()
-        } else if !online {
-            offline_label.to_owned()
-        } else {
-            let count = counts.get(&account.id).copied().unwrap_or(0);
-            match language {
-                Language::En => format!("{count} new since viewing the list"),
-                Language::Fi => format!("{count} uutta listan katselun jälkeen"),
-                Language::Sv => {
-                    let new_messages = if count == 1 {
-                        "nytt meddelande"
-                    } else {
-                        "nya meddelanden"
-                    };
-                    format!("{count} {new_messages} sedan listan visades")
-                }
-            }
-        };
-        menu.append(&MenuItem::with_id(
-            app,
-            format!("tray-account-{}", account.id),
-            format!("{} — {status}", account.label),
-            true,
-            None::<&str>,
-        )?)?;
-    }
-
-    menu.append(&PredefinedMenuItem::separator(app)?)?;
-    menu.append(&CheckMenuItem::with_id(
-        app,
-        "tray-pause-notifications",
-        pause_label,
-        true,
-        preferences.paused,
-        None::<&str>,
-    )?)?;
-    menu.append(&CheckMenuItem::with_id(
-        app,
-        "tray-minimize-to-tray",
-        tray_label,
-        true,
-        preferences.minimize_to_tray,
-        None::<&str>,
-    )?)?;
-    menu.append(&PredefinedMenuItem::separator(app)?)?;
-    menu.append(&MenuItem::with_id(
-        app,
-        "tray-quit",
-        quit_label,
-        true,
-        None::<&str>,
-    )?)?;
-    Ok(menu)
-}
-
 async fn refresh_tray(app: &AppHandle, state: &AppState) -> Result<(), AppError> {
-    let (accounts, language, preferences) = {
+    let (accounts, active_id, language) = {
         let store = state.store.lock().await;
-        (
-            store.accounts.clone(),
-            store.language,
-            store.notification_preferences.clone(),
-        )
+        (store.accounts.clone(), store.active_id, store.language)
     };
     let account_ids = accounts
         .iter()
         .map(|account| account.id)
         .collect::<Vec<_>>();
-    let (online, expired_accounts) = state.message_poller.status(&account_ids).await;
     let cache_dir = state.message_cache_dir.clone();
     let cached_account_ids = account_ids.clone();
     let counts = tauri::async_runtime::spawn_blocking(move || {
@@ -1815,16 +1833,9 @@ async fn refresh_tray(app: &AppHandle, state: &AppState) -> Result<(), AppError>
     .await
     .map_err(|error| AppError::MessageCacheTaskFailed(error.to_string()))??;
     let total_new = counts.values().copied().fold(0_u64, u64::saturating_add);
-    let menu = build_tray_menu(
-        app,
-        language,
-        &accounts,
-        &preferences,
-        &counts,
-        &expired_accounts,
-        online,
-    )?;
-    let icon = badged_tray_image(app, total_new)?;
+    let today = Local::now().date_naive();
+    refresh_tray_quick_look(app, state, active_id, today).await;
+    let icon = badged_tray_image(total_new);
     let tooltip = match language {
         Language::En => format!("Wilma Desktop — {total_new} new since viewing Messages"),
         Language::Fi => {
@@ -1844,26 +1855,305 @@ async fn refresh_tray(app: &AppHandle, state: &AppState) -> Result<(), AppError>
         .lock()
         .map_err(|_| AppError::TrayStateUnavailable)?;
     if let Some(tray) = tray_guard.as_ref() {
-        tray.set_menu(Some(menu))?;
         tray.set_icon(Some(icon))?;
         tray.set_tooltip(Some(tooltip))?;
     }
     Ok(())
 }
 
-fn badged_tray_image(app: &AppHandle, count: u64) -> Result<Image<'static>, AppError> {
-    let icon = app.default_window_icon().ok_or(AppError::MissingTrayIcon)?;
-    Ok(draw_tray_badge(icon, count))
+async fn refresh_tray_quick_look(
+    app: &AppHandle,
+    state: &AppState,
+    account_id: Option<Uuid>,
+    today: NaiveDate,
+) -> Option<TrayQuickLook> {
+    let Some(account_id) = account_id else {
+        *state.tray_quick_look.lock().await = TrayQuickLookCache::default();
+        return None;
+    };
+
+    let native_state = app.state::<crate::native::NativeState>();
+    let session_active = crate::native::active_session_ids(&native_state)
+        .await
+        .contains(&account_id);
+    let mut cache = state.tray_quick_look.lock().await;
+    let stale = cache.account_id != Some(account_id)
+        || cache.date != Some(today)
+        || (cache.awaiting_session && session_active)
+        || cache.refreshed_at.is_none_or(|refreshed_at| {
+            refreshed_at.elapsed() >= cache.retry_after.unwrap_or(Duration::from_secs(300))
+        });
+    if !stale {
+        return cache.snapshot.clone();
+    }
+
+    cache.account_id = Some(account_id);
+    cache.date = Some(today);
+    cache.refreshed_at = Some(Instant::now());
+    cache.snapshot = None;
+    match crate::native::tray_quick_look(&native_state, account_id, today).await {
+        Ok((schedule_result, unread_result)) => {
+            let lessons = schedule_result.map(|schedule| {
+                let mut lessons: Vec<TrayQuickLookLesson> = schedule
+                    .lessons
+                    .into_iter()
+                    .filter(|lesson| lesson.date == today)
+                    .map(|lesson| TrayQuickLookLesson {
+                        start: lesson.start,
+                        end: lesson.end,
+                        subject: match lesson.subject().as_str() {
+                            "" => "Lesson".to_owned(),
+                            subject => subject.to_owned(),
+                        },
+                        rooms: lesson.rooms().into_iter().map(str::to_owned).collect(),
+                    })
+                    .collect();
+                lessons.sort_by_key(|lesson| lesson.start);
+                lessons
+            });
+            let unread_count = unread_result;
+            if let Err(error) = &lessons {
+                emit_native_status(app, format!("Could not refresh tray timetable: {error}"));
+            }
+            if let Err(error) = &unread_count {
+                emit_native_status(app, format!("Could not refresh tray unread count: {error}"));
+            }
+            cache.awaiting_session = false;
+            cache.retry_after = Some(if lessons.is_err() && unread_count.is_err() {
+                Duration::from_secs(60)
+            } else {
+                Duration::from_secs(300)
+            });
+            cache.snapshot = Some(TrayQuickLook {
+                lessons: lessons.ok(),
+                unread_count: unread_count.ok(),
+            });
+        }
+        Err(error) => {
+            cache.awaiting_session =
+                matches!(&error, crate::native::NativeError::CredentialsMissing);
+            if cache.awaiting_session {
+                cache.retry_after = Some(Duration::from_secs(60));
+            } else {
+                cache.retry_after = Some(Duration::from_secs(300));
+                emit_native_status(app, format!("Could not refresh tray quick-look: {error}"));
+            }
+        }
+    }
+    cache.snapshot.clone()
 }
 
-fn draw_tray_badge(base: &Image<'_>, count: u64) -> Image<'static> {
-    let width = base.width() as usize;
-    let height = base.height() as usize;
-    let mut rgba = base.rgba().to_vec();
-    if count > 0 && width > 0 && height > 0 {
-        let diameter = (width.min(height) / 2).max(8);
+pub(crate) fn refresh_tray_after_session_change(app: &AppHandle, account_id: Uuid) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let state = app.state::<AppState>();
+        {
+            let mut cache = state.tray_quick_look.lock().await;
+            if cache.account_id == Some(account_id) {
+                cache.refreshed_at = None;
+                cache.awaiting_session = false;
+            }
+        }
+        if let Err(error) = refresh_tray(&app, &state).await {
+            emit_native_status(
+                &app,
+                format!("Could not refresh tray quick-look after sign-in: {error}"),
+            );
+        }
+    });
+}
+
+fn ensure_tray_popup(webview: &Webview) -> Result<(), AppError> {
+    if webview.label() == TRAY_POPUP_LABEL {
+        Ok(())
+    } else {
+        Err(AppError::UnauthorizedWebview)
+    }
+}
+
+fn toggle_tray_popup(app: &AppHandle, tray_position: PhysicalPosition<f64>) {
+    let main_thread_app = app.clone();
+    let status_app = app.clone();
+    if let Err(error) = app.run_on_main_thread(move || {
+        let result = (|| {
+            let popup = main_thread_app
+                .get_webview_window(TRAY_POPUP_LABEL)
+                .ok_or(AppError::TrayPopupUnavailable)?;
+            if popup.is_visible()? {
+                popup.hide()?;
+            } else {
+                show_tray_popup_window(&main_thread_app, &popup, tray_position)?;
+            }
+            Ok::<(), AppError>(())
+        })();
+        if let Err(error) = result {
+            emit_native_status(
+                &main_thread_app,
+                format!("Could not toggle the tray quick-look: {error}"),
+            );
+        }
+    }) {
+        emit_native_status(
+            &status_app,
+            format!("Could not schedule the tray quick-look: {error}"),
+        );
+    }
+}
+
+fn show_tray_popup(app: &AppHandle, tray_position: PhysicalPosition<f64>) {
+    let main_thread_app = app.clone();
+    let status_app = app.clone();
+    if let Err(error) = app.run_on_main_thread(move || {
+        let result = (|| {
+            let popup = main_thread_app
+                .get_webview_window(TRAY_POPUP_LABEL)
+                .ok_or(AppError::TrayPopupUnavailable)?;
+            show_tray_popup_window(&main_thread_app, &popup, tray_position)
+        })();
+        if let Err(error) = result {
+            emit_native_status(
+                &main_thread_app,
+                format!("Could not show the tray quick-look: {error}"),
+            );
+        }
+    }) {
+        emit_native_status(
+            &status_app,
+            format!("Could not schedule the tray quick-look: {error}"),
+        );
+    }
+}
+
+fn show_tray_popup_window(
+    app: &AppHandle,
+    popup: &WebviewWindow,
+    tray_position: PhysicalPosition<f64>,
+) -> Result<(), AppError> {
+    popup.set_position(tray_popup_position(app, popup, tray_position)?)?;
+    popup.show()?;
+    popup.set_focus()?;
+    Ok(())
+}
+
+fn tray_popup_position(
+    app: &AppHandle,
+    popup: &WebviewWindow,
+    tray_position: PhysicalPosition<f64>,
+) -> Result<PhysicalPosition<i32>, AppError> {
+    let size = popup.outer_size()?;
+    let width = size.width.min(i32::MAX as u32) as i32;
+    let height = size.height.min(i32::MAX as u32) as i32;
+    let monitor = app
+        .monitor_from_point(tray_position.x, tray_position.y)?
+        .or(app.primary_monitor()?);
+    let Some(monitor) = monitor else {
+        return Ok(PhysicalPosition::new(
+            (tray_position.x.round() as i32).saturating_sub(width),
+            (tray_position.y.round() as i32).saturating_sub(height),
+        ));
+    };
+    let work_area = monitor.work_area();
+    let left = work_area.position.x;
+    let top = work_area.position.y;
+    let right = left.saturating_add(work_area.size.width.min(i32::MAX as u32) as i32);
+    let bottom = top.saturating_add(work_area.size.height.min(i32::MAX as u32) as i32);
+    let scale_factor = monitor.scale_factor();
+    let padding = (12.0 * scale_factor).round() as i32;
+    let desired_x = (tray_position.x.round() as i32)
+        .saturating_sub(width)
+        .saturating_add((24.0 * scale_factor).round() as i32);
+    let desired_y = (tray_position.y.round() as i32)
+        .saturating_sub(height)
+        .saturating_sub(padding);
+    let max_x = right.saturating_sub(width).max(left);
+    let max_y = bottom.saturating_sub(height).max(top);
+    Ok(PhysicalPosition::new(
+        desired_x.max(left).min(max_x),
+        desired_y.max(top).min(max_y),
+    ))
+}
+
+fn hide_tray_popup(app: &AppHandle) -> Result<(), AppError> {
+    app.get_webview_window(TRAY_POPUP_LABEL)
+        .ok_or(AppError::TrayPopupUnavailable)?
+        .hide()?;
+    Ok(())
+}
+
+#[cfg(test)]
+fn countdown_label(start: NaiveTime, now: NaiveTime, language: Language) -> String {
+    let seconds = (start - now).num_seconds().max(0);
+    let minutes = (seconds + 59) / 60;
+    let hours = minutes / 60;
+    let remaining_minutes = minutes % 60;
+    let duration = if hours > 0 {
+        format!("{hours}h {remaining_minutes}m")
+    } else {
+        format!("{minutes}m")
+    };
+    match language {
+        Language::En => format!("in {duration}"),
+        Language::Fi => format!("{duration} kuluttua"),
+        Language::Sv => format!("om {duration}"),
+    }
+}
+
+fn start_tray_refresh_scheduler(app: AppHandle) {
+    tauri::async_runtime::spawn(async move {
+        loop {
+            tokio::time::sleep(Duration::from_secs(60)).await;
+            let state = app.state::<AppState>();
+            if let Err(error) = refresh_tray(&app, &state).await {
+                emit_native_status(
+                    &app,
+                    format!("Could not refresh the tray quick-look: {error}"),
+                );
+            }
+        }
+    });
+}
+
+fn badged_tray_image(count: u64) -> Image<'static> {
+    let width = 32_usize;
+    let height = 32_usize;
+    let mut rgba = vec![0_u8; width * height * 4];
+    draw_circle(&mut rgba, width, height, 16, 16, 15, [18, 60, 98, 255]);
+    draw_line(
+        &mut rgba,
+        width,
+        height,
+        (7, 9),
+        (11, 23),
+        [255, 255, 255, 255],
+    );
+    draw_line(
+        &mut rgba,
+        width,
+        height,
+        (11, 23),
+        (16, 14),
+        [255, 255, 255, 255],
+    );
+    draw_line(
+        &mut rgba,
+        width,
+        height,
+        (16, 14),
+        (21, 23),
+        [255, 255, 255, 255],
+    );
+    draw_line(
+        &mut rgba,
+        width,
+        height,
+        (21, 23),
+        (25, 9),
+        [255, 255, 255, 255],
+    );
+    if count > 0 {
+        let diameter = 16;
         let radius = diameter / 2;
-        let center_x = width.saturating_sub(radius + 1);
+        let center_x = width - radius - 1;
         let center_y = radius + 1;
         draw_circle(
             &mut rgba,
@@ -1887,7 +2177,51 @@ fn draw_tray_badge(base: &Image<'_>, count: u64) -> Image<'static> {
             &mut rgba, width, height, center_x, center_y, count, diameter,
         );
     }
-    Image::new_owned(rgba, base.width(), base.height())
+    Image::new_owned(rgba, width as u32, height as u32)
+}
+
+fn draw_line(
+    rgba: &mut [u8],
+    width: usize,
+    height: usize,
+    start: (isize, isize),
+    end: (isize, isize),
+    color: [u8; 4],
+) {
+    let dx = (end.0 - start.0).abs();
+    let dy = -(end.1 - start.1).abs();
+    let step_x = if start.0 < end.0 { 1 } else { -1 };
+    let step_y = if start.1 < end.1 { 1 } else { -1 };
+    let mut error = dx + dy;
+    let (mut x, mut y) = start;
+    loop {
+        for offset_y in -1..=1 {
+            for offset_x in -1..=1 {
+                let pixel_x = x + offset_x;
+                let pixel_y = y + offset_y;
+                if pixel_x >= 0
+                    && pixel_y >= 0
+                    && pixel_x < width as isize
+                    && pixel_y < height as isize
+                {
+                    let pixel = (pixel_y as usize * width + pixel_x as usize) * 4;
+                    rgba[pixel..pixel + 4].copy_from_slice(&color);
+                }
+            }
+        }
+        if (x, y) == end {
+            break;
+        }
+        let twice_error = 2 * error;
+        if twice_error >= dy {
+            error += dy;
+            x += step_x;
+        }
+        if twice_error <= dx {
+            error += dx;
+            y += step_y;
+        }
+    }
 }
 
 fn draw_circle(
@@ -2000,15 +2334,51 @@ fn emit_native_status(app: &AppHandle, message: String) {
 #[cfg(test)]
 mod native_ui_tests {
     use super::{
-        load_settings, persist_settings, prune_unremembered_accounts, Account, AccountStore,
-        Language, NotificationPreferences, UpdatePreferences,
+        badged_tray_image, countdown_label, load_settings, persist_settings,
+        prune_unremembered_accounts, Account, AccountStore, Language, NotificationPreferences,
+        UpdatePreferences,
     };
     use crate::appearance::{AppearanceLibrary, AppearanceSettings};
+    use chrono::NaiveTime;
     use std::{
         collections::{HashMap, HashSet},
         fs,
     };
     use uuid::Uuid;
+
+    #[test]
+    fn tray_icon_uses_wilma_colors_and_unread_badge() {
+        let icon = badged_tray_image(0);
+        assert_eq!((icon.width(), icon.height()), (32, 32));
+        let pixels = icon.rgba();
+        let background = (5 * 32 + 16) * 4;
+        assert_eq!(&pixels[background..background + 4], &[18, 60, 98, 255]);
+        assert!(pixels
+            .chunks_exact(4)
+            .any(|pixel| pixel == [255, 255, 255, 255]));
+
+        let badged = badged_tray_image(4);
+        assert!(badged
+            .rgba()
+            .chunks_exact(4)
+            .any(|pixel| pixel == [203, 38, 48, 255]));
+    }
+
+    #[test]
+    fn tray_countdown_rounds_up_and_localizes() {
+        let now = NaiveTime::from_hms_opt(9, 0, 0).expect("valid time");
+        let next = NaiveTime::from_hms_opt(10, 5, 0).expect("valid time");
+        assert_eq!(countdown_label(next, now, Language::En), "in 1h 5m");
+        assert_eq!(countdown_label(next, now, Language::Fi), "1h 5m kuluttua");
+        assert_eq!(
+            countdown_label(
+                NaiveTime::from_hms_opt(9, 0, 59).expect("valid time"),
+                now,
+                Language::En
+            ),
+            "in 1m"
+        );
+    }
 
     #[test]
     fn autostart_is_disabled_by_default_and_for_existing_settings() {

@@ -40,6 +40,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![
             accounts::get_accounts,
+            accounts::get_tray_popup_data,
+            accounts::tray_popup_action,
             accounts::get_notification_settings,
             accounts::set_notification_settings,
             accounts::get_update_preferences,

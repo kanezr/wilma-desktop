@@ -1,5 +1,7 @@
 const APP_COMMANDS: &[&str] = &[
     "get_accounts",
+    "get_tray_popup_data",
+    "tray_popup_action",
     "get_notification_settings",
     "set_notification_settings",
     "get_update_preferences",

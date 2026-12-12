@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-tray-popup-data"
+description = "Enables the get_tray_popup_data command without any pre-configured scope."
+commands.allow = ["get_tray_popup_data"]
+
+[[permission]]
+identifier = "deny-get-tray-popup-data"
+description = "Denies the get_tray_popup_data command without any pre-configured scope."
+commands.deny = ["get_tray_popup_data"]

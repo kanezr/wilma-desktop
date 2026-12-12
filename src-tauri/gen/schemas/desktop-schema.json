@@ -441,6 +441,12 @@
           "markdownDescription": "Enables the get_notification_settings command without any pre-configured scope."
         },
         {
+          "description": "Enables the get_tray_popup_data command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-tray-popup-data",
+          "markdownDescription": "Enables the get_tray_popup_data command without any pre-configured scope."
+        },
+        {
           "description": "Enables the get_update_preferences command without any pre-configured scope.",
           "type": "string",
           "const": "allow-get-update-preferences",
@@ -549,6 +555,12 @@
           "markdownDescription": "Enables the set_update_check_on_startup command without any pre-configured scope."
         },
         {
+          "description": "Enables the tray_popup_action command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-tray-popup-action",
+          "markdownDescription": "Enables the tray_popup_action command without any pre-configured scope."
+        },
+        {
           "description": "Denies the acknowledge_notice command without any pre-configured scope.",
           "type": "string",
           "const": "deny-acknowledge-notice",
@@ -643,6 +655,12 @@
           "type": "string",
           "const": "deny-get-notification-settings",
           "markdownDescription": "Denies the get_notification_settings command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_tray_popup_data command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-tray-popup-data",
+          "markdownDescription": "Denies the get_tray_popup_data command without any pre-configured scope."
         },
         {
           "description": "Denies the get_update_preferences command without any pre-configured scope.",
@@ -751,6 +769,12 @@
           "type": "string",
           "const": "deny-set-update-check-on-startup",
           "markdownDescription": "Denies the set_update_check_on_startup command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the tray_popup_action command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-tray-popup-action",
+          "markdownDescription": "Denies the tray_popup_action command without any pre-configured scope."
         },
         {
           "description": "This permission set configures if your\napplication can enable or disable auto\nstarting the application on boot.\n\n#### Granted Permissions\n\nIt allows all to check, enable and\ndisable the automatic start on boot.\n\n\n#### This default permission set includes:\n\n- `allow-enable`\n- `allow-disable`\n- `allow-is-enabled`",
