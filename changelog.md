@@ -2,7 +2,7 @@
 
 Notable changes to Wilma Desktop are documented here.
 
-## Unreleased
+## 1.5.0 - 2026-12-12
 
 ### Added
 - Show today's remaining lessons, next-lesson countdown, and unread message
