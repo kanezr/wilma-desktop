@@ -19,7 +19,7 @@ thiserror = "2"
 tokio = { version = "1", features = ["sync", "time"] }
 uuid = { version = "1", features = ["serde", "v4"] }
 url = "2"
-keyring = { version = "3.6.3", default-features = false, features = ["windows-native", "apple-native", "linux-native"] }
+keyring = { version = "4.2.0", default-features = false, features = ["windows-native", "apple-native", "linux-native"] }
 zeroize = "1"
 tauri-plugin-window-state = "2"
 tauri-plugin-autostart = "2"
