@@ -10,7 +10,7 @@ ammonia = "4.1.1"
 chrono = { version = "0.4", features = ["serde"] }
 chrono-tz = { version = "0.10", features = ["serde"] }
 futures-util = "0.3"
-htmd = "0.7"
+htmd = "0.8"
 regex = "1"
 reqwest = { version = "0.13", features = ["cookies", "form", "json", "stream"] }
 scraper = "0.29"
